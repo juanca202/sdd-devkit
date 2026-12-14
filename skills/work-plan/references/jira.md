@@ -73,7 +73,7 @@ tabla de pasos reconstruida desde la descripción y `Caso de prueba` desde la cl
 
 | Campo de Jira | Sección del incidente | Regla |
 |---------------|-----------------------|-------|
-| Clave, `summary` | `# BUG-<n>: …`, slug, `work_item: { system: Jira, id: <clave>, url: <url> }` | Sin padding; slug kebab-case ≤ 5 palabras. |
+| Clave, `summary` | `# BUG-<n>: …`, slug, `work_item: { system: Jira, id: <clave>, url: <url> }` | Mínimo tres dígitos (`7` → `007`); slug kebab-case ≤ 5 palabras. |
 | `description` | **Descripción**, **Comportamiento esperado / observado** y **Pasos para reproducir** (precondiciones + pasos numerados) | Jira no tiene campo de pasos: se extraen de la descripción por sus encabezados o su lista numerada, **uno a uno**, sin resumir ni reordenar. Normalizar a markdown; no inventar lo que no diga. |
 | `environment` | `Ambiente` en Pasos para reproducir | Citar el ambiente por nombre; si trae una URL, conservar solo el nombre. |
 | Campo «Severity» del proyecto, si existe | `Severidad` en **Impacto** | Mapear la escala del proyecto a `Crítico` / `Alto` / `Medio` / `Bajo`. Si el campo no existe, preguntar: **no** deducirla de `priority`. |

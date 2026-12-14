@@ -45,7 +45,7 @@ confirmación, una `Task` no se sincroniza como US.
 
 | Campo de Jira | Sección de `user-story-template.md` | Regla |
 |---------------|-------------------------------------|-------|
-| Clave (`PAG-4821`) | Número de la US (`US-4821-[slug]`) y `work_item: { system: Jira, id: PAG-4821, url: <url> }` en el frontmatter | Número sin padding y sin prefijo de proyecto; la clave completa va en `work_item.id`. |
+| Clave (`PAG-4821`) | Número de la US (`US-4821-[slug]`) y `work_item: { system: Jira, id: PAG-4821, url: <url> }` en el frontmatter | Mínimo tres dígitos (`7` → `007`) y sin prefijo de proyecto; la clave completa va en `work_item.id`. |
 | `summary` | Título (`# US-<n>: …`) y slug de la carpeta | Slug kebab-case ≤ 5 palabras; el título completo queda en el encabezado. |
 | `description` | **Descripción** (COMO / QUIERO / PARA) y **Contexto** | Normalizar a markdown. Si el texto ya trae la forma COMO/QUIERO/PARA (o *As a / I want / So that*), mapearla campo a campo; si no, redactar las tres líneas **a partir del texto, sin añadir nada que no diga**, y llevar el texto original íntegro a **Contexto**. |
 | Campo «Acceptance Criteria» / «Criterios de aceptación» del proyecto, si existe | **Criterios de aceptación** | Un criterio por ítem. Ver «Identificadores de los criterios» abajo. **Jira no trae este campo de serie:** si el proyecto no lo tiene, extraer los criterios del encabezado «Criterios de aceptación» / «Acceptance Criteria» de la descripción (o de su lista de comprobación, si la hay). |

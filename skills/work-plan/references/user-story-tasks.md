@@ -57,7 +57,7 @@ En caso de duda entre A y B: preguntar al usuario antes de continuar. No combina
 - Formato: `TK-<número>-[nombre-descriptivo].md` con `TK-<número>` en mayúsculas.
 - **Sin tracker externo vinculado**: `<número>` es un secuencial **por historia** (no global); tres dígitos con cero a la izquierda → `TK-001`, `TK-002`, …
   - Al ser por historia, el escaneo se hace sobre la carpeta de la US **realmente resuelta**, no sobre una ruta activa que se dé por vacía sin haberla comprobado: si la US no aparece ahí, la regla de US archivada ya obligó a parar (ver [Ubicación de archivos](#ubicación-de-archivos)). Reiniciar en `001` dentro de una carpeta recién creada porque «no había nada» duplicaría identificadores.
-- **Con la integración activa**: `<número>` es el identificador que asigna ese proveedor al work item creado; su formato exacto (numérico, con o sin padding, etc.) lo define el archivo de referencia del proveedor — ver la sección «Resolución de la integración con el gestor de proyectos» en `SKILL.md`.
+- **Con la integración activa**: `<número>` es el identificador que asigna ese proveedor al work item creado; siempre con mínimo tres dígitos (`7` → `007`); el resto de su formato lo define el archivo de referencia del proveedor — ver la sección «Resolución de la integración con el gestor de proyectos» en `SKILL.md`.
 - Nombre descriptivo: minúsculas, kebab-case, corto y descriptivo.
 - El nombre completo del archivo (`TK-<número>-[nombre-descriptivo].md`) y, si hay un tracker externo vinculado, el título usado al crear el work item deben respetar cualquier límite de longitud propio de ese sistema (ver su archivo de referencia).
 - Ejemplos sin tracker: `TK-001-modelo-dominio-receta.md`, `TK-002-endpoint-crear-receta.md`.

@@ -116,7 +116,7 @@ Usar la URL que devuelva el MCP, o construirla como `<host>/browse/<clave>`.
 Cuando el MCP está disponible, el issue **se crea primero en Jira** y la **parte numérica de su clave**
 sustituye al secuencial calculado de los archivos locales:
 
-- Formato del nombre: `<PREFIJO>-<n>-[slug]` — **sin padding de ceros** y **sin el prefijo del proyecto**.
+- Formato del nombre: `<PREFIJO>-<n>-[slug]` — **sin el prefijo del proyecto** y con **mínimo tres dígitos**: si la parte numérica tiene menos, se completa con ceros a la izquierda (`PAG-1` → `US-001-…`, `PAG-45` → `US-045-…`); con tres o más queda igual (`PAG-3456` → `US-3456-…`). El relleno es solo del identificador local: `work_item.id` guarda la clave real (`PAG-1`), y para localizar un documento ya sincronizado se busca por ella además de por el nombre.
   Ejemplo: clave `PAG-1847` → `US-1847-pago-con-tarjeta/`, `TK-1847-modelo-dominio.md`,
   `WI-1847-upgrade-spring-boot/`, `BUG-1847-alta-cliente-acepta-email-invalido/`,
   `TC-1847-login-credenciales-validas-happy.md`, `RQ-1847-pagos-digitales/`.

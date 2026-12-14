@@ -140,7 +140,7 @@ Lo propio de este skill:
 
 > Reglas comunes de slug e identificadores: [`${PLUGIN_ROOT}/references/artifacts.md`](../../references/artifacts.md). Lo específico de este skill:
 
-- Formato: `RQ-XXX-[slug]`, `PRD-XXX-[nombre-corto]` o `SRS-XXX-[nombre-corto]`, prefijo en mayúsculas y número de 3 dígitos. Un RQ descargado del gestor de proyectos lleva en su lugar el `id` de su work item, sin padding (`RQ-<id>-[slug]`).
+- Formato: `RQ-XXX-[slug]`, `PRD-XXX-[nombre-corto]` o `SRS-XXX-[nombre-corto]`, prefijo en mayúsculas y número de 3 dígitos. Un RQ descargado del gestor de proyectos lleva en su lugar el `id` de su work item, con mínimo tres dígitos (`RQ-<id>-[slug]`; `7` → `RQ-007`).
 - Nombre corto: minúsculas, kebab-case, sin artículos ni palabras vacías.
 - **Un único secuencial** para los tres prefijos, global sobre `<changesPath>/requirements/` **y** `<archivedPath>/requirements/`: el siguiente número es el mayor entre todas las carpetas `RQ-*`, `PRD-*` y `SRS-*` + 1 (un documento archivado conserva su ID; un número nunca se reutiliza). Un PRD promovido a SRS conserva el número y cambia de prefijo y de carpeta (`PRD-007-…` → `SRS-007-…`). La carpeta permanece en la ruta activa hasta que el usuario la archive con el [modificador `archive`](#modificador-archive-archivar-rq-xxx-prd-xxx-y-srs-xxx).
 - Ejemplos: `RQ-001-roles-capp`, `PRD-002-disputas-de-cargos`, `SRS-003-migracion-facturacion-electronica`, y `SRS-002-disputas-de-cargos` cuando el PRD-002 se promueve.

@@ -25,7 +25,7 @@ a issues), no por vínculos de Jira. Consecuencias:
   <qué ocurre en su lugar: los TC se numeran localmente / no puedo leer el caso <clave>>.
   Para sincronizarlos, conecta el MCP de Zephyr desde el menú de herramientas.
   ```
-- **Número local:** `PAG-T2210` → `TC-2210-[slug].md`, sin padding y sin `T`; la clave completa va en
+- **Número local:** `PAG-T2210` → `TC-2210-[slug].md`, sin `T` y con mínimo tres dígitos (`PAG-T7` → `TC-007`); la clave completa va en
   `work_item.id` con `system: Zephyr`. La `url` es la que devuelva la herramienta; si no devuelve
   ninguna, se omite la clave `url` (no se construye a mano).
 - **Entrada de `sync`:** una clave `PAG-T2210` es un caso de Zephyr; una clave `PAG-1500` es un issue de
@@ -104,7 +104,7 @@ parar y sugerir `/work-define sync <clave>` (o `/requirement-refine sync <clave>
 
 | Campo de Zephyr | Campo de `test-case-template.md` | Regla |
 |-----------------|----------------------------------|-------|
-| Clave | Número (`TC-<n>-[slug].md`) y `work_item: { system: Zephyr, id: <clave>, url: <url> }` | Sin padding y sin `T`. |
+| Clave | Número (`TC-<n>-[slug].md`) y `work_item: { system: Zephyr, id: <clave>, url: <url> }` | Mínimo tres dígitos (`7` → `007`) y sin `T`. |
 | Nombre | Título `# TC-<n> — …` | Si ya es GWT (Dado/Cuando/Entonces o Given/When/Then) se conserva; si no, se conserva **tal cual** y se anota en Observaciones que no sigue GWT — no se reescribe el escenario. Slug kebab-case ≤ 5 palabras. |
 | Pasos (guion paso a paso) | **Pasos de ejecución** y **Datos de prueba** | Una fila por paso, en orden: descripción → acción, resultado esperado → resultado esperado. `Actor`: el que indique el texto; si no lo indica, `usuario` y nota en Observaciones. Los datos de cada paso se reúnen en **Datos de prueba**. Un paso que **llama a otro caso** se expande en sus pasos citando la clave del caso llamado. |
 | Guion en texto plano o BDD (en vez de pasos) | **Pasos de ejecución** | Texto plano: un paso por línea o ítem, sin reinterpretar. BDD: un paso por cláusula `Given`/`When`/`Then`, conservando el texto. Anotar en Observaciones el tipo de guion de origen. |

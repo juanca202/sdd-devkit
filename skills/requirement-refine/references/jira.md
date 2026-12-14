@@ -45,7 +45,7 @@ documento (`RQ-*`, `PRD-*` o `SRS-*`) cuyo frontmatter tenga `work_item.id: <cla
 |---------------|-----------------------------|-------|
 | El issue completo | **Documento fuente**: `references/EPIC-<clave>-<AAAAMMDD-HHmm>.md` | Un issue no es un archivo, así que se guarda una **instantánea fiel**: resumen, descripción (normalizada a markdown, sin resumir), criterios de aceptación, estado, etiquetas, componentes, versión, `updated` y URL. No se edita después; una actualización posterior es un archivo nuevo. |
 | `updated` | `source_document.name` («Epic <clave> (actualizada <fecha>)») y fila del **Historial del documento fuente** | Jira no numera revisiones: la versión del documento es la fecha y hora de `updated`. |
-| Clave | Número del RQ (`RQ-<n>-[slug]`) y `work_item: { system: Jira, id: <clave>, url: <url> }` | Número sin padding y sin prefijo de proyecto. |
+| Clave | Número del RQ (`RQ-<n>-[slug]`) y `work_item: { system: Jira, id: <clave>, url: <url> }` | Mínimo tres dígitos (`7` → `007`) y sin prefijo de proyecto. |
 | `summary` | Título (`# RQ-<n>: …`) y slug de la carpeta | Slug kebab-case ≤ 5 palabras. |
 | `description` | **Resumen**, `BR-XX` y `AC-XXX` | Extraer solo lo que el texto dice; fuente = «Epic <clave> — Descripción, <sección o párrafo>». |
 | Campo «Acceptance Criteria» del proyecto, si la épica lo tiene | `AC-XXX` | Un criterio por ítem; fuente = «Epic <clave> — Criterios de aceptación, ítem <n>». Si ya traen identificador, se cita en la fuente; el `AC-XXX` local se asigna igual. |
@@ -57,7 +57,7 @@ documento (`RQ-*`, `PRD-*` o `SRS-*`) cuyo frontmatter tenga `work_item.id: <cla
 
 ### Numeración
 
-El RQ que nace de una épica **lleva el número de su clave**, sin padding de ceros y sin el prefijo del
+El RQ que nace de una épica **lleva el número de su clave**, con mínimo tres dígitos (`7` → `007`) y sin el prefijo del
 proyecto (`PAG-4500` → `RQ-4500-pagos-digitales`), igual que todo lo que baja del tracker («La clave de
 Jira manda» en la base común). Antes de crear la carpeta, comprobar que ese número no esté ya en uso en
 `requirements/` (activo y archivo) **con ningún prefijo**: los tres comparten numeración. Si lo ocupa un
@@ -85,7 +85,7 @@ Un RQ que queda en `Draft` no bloquea la sincronización de la historia.
 
 - Escribir en Jira, o enlazar/desenlazar la épica de sus historias.
 - Crear un segundo RQ para una épica que ya tiene carpeta `RQ-<n>-*` o un documento con su `work_item.id`.
-- Numerar con el secuencial local un RQ descargado de Jira, rellenar el número con ceros, o meter el prefijo del proyecto en el nombre de la carpeta.
+- Numerar con el secuencial local un RQ descargado de Jira, dejar el número con menos de tres dígitos (`RQ-7` en vez de `RQ-007`), o meter el prefijo del proyecto en el nombre de la carpeta.
 - Derivar `AC-XXX` de las historias hijas o de comentarios, o conceder `Ready` porque la épica está en curso.
 - Enlazar a la épica como documento fuente sin guardar la instantánea en `references/`.
 - Descargar como RQ una historia, una tarea o una iniciativa.

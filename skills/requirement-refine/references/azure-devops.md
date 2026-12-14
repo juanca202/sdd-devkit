@@ -46,7 +46,7 @@ documento (`RQ-*`, `PRD-*` o `SRS-*`) cuyo frontmatter tenga `work_item.id: <id>
 |--------------|-----------------------------|-------|
 | El work item completo | **Documento fuente**: `references/EPIC-<id>-rev<N>.md` | Un work item no es un archivo, así que se guarda una **instantánea fiel**: título, descripción (HTML normalizado a markdown, sin resumir), criterios de aceptación, estado, etiquetas, área, iteración, `System.Rev`, `System.ChangedDate` y URL. No se edita después; una revisión nueva es un archivo nuevo. |
 | `System.Rev` + `System.ChangedDate` | `source_document.name` («Epic #<id> rev <N> (<fecha>)») y fila del **Historial del documento fuente** | Es la versión del documento. |
-| `id` | Número del RQ (`RQ-<id>-[slug]`) y `work_item: { system: ADO, id: <id>, url: <url> }` | Sin padding de ceros. URL la del MCP o construida desde `host`/`project`. |
+| `id` | Número del RQ (`RQ-<id>-[slug]`) y `work_item: { system: ADO, id: <id>, url: <url> }` | Mínimo tres dígitos (`7` → `007`). URL la del MCP o construida desde `host`/`project`. |
 | `System.Title` | Título (`# RQ-<id>: …`) y slug de la carpeta | Slug kebab-case ≤ 5 palabras. |
 | `System.Description` | **Resumen**, `BR-XX` y `AC-XXX` | Extraer solo lo que el texto dice; fuente = «Epic #<id> — Descripción, <sección o párrafo>». |
 | `Microsoft.VSTS.Common.AcceptanceCriteria` (si el proceso lo expone en `Epic`) | `AC-XXX` | Un criterio por ítem; fuente = «Epic #<id> — Criterios de aceptación, ítem <n>». Si ya traen identificador, se cita en la fuente; el `AC-XXX` local se asigna igual. |
@@ -58,7 +58,7 @@ documento (`RQ-*`, `PRD-*` o `SRS-*`) cuyo frontmatter tenga `work_item.id: <id>
 
 ### Numeración
 
-El RQ que nace de una épica **lleva el `id` de ADO como número**, sin padding de ceros (`RQ-4500-pagos-digitales`),
+El RQ que nace de una épica **lleva el `id` de ADO como número**, con mínimo tres dígitos (`RQ-4500-pagos-digitales`; `7` → `RQ-007-…`),
 igual que todo lo que baja del tracker («El ID de ADO manda» en la base común). Antes de crear la carpeta,
 comprobar que ese número no esté ya en uso en `requirements/` (activo y archivo) **con ningún prefijo**: los
 tres comparten numeración. Si lo ocupa un documento que no es de esta épica (un `PRD-`/`SRS-`/`RQ-` local
@@ -85,7 +85,7 @@ Un RQ que queda en `Draft` no bloquea la sincronización de la historia.
 
 - Escribir en ADO, o enlazar/desenlazar la épica de sus historias.
 - Crear un segundo RQ para una épica que ya tiene carpeta `RQ-<id>-*` o un documento con su `work_item.id`.
-- Numerar con el secuencial local un RQ descargado de ADO, o rellenar el `id` con ceros.
+- Numerar con el secuencial local un RQ descargado de ADO, o dejar el número con menos de tres dígitos (`RQ-7` en vez de `RQ-007`).
 - Derivar `AC-XXX` de las historias hijas o de comentarios, o conceder `Ready` porque la épica está activa.
 - Enlazar a la épica como documento fuente sin guardar la instantánea en `references/`.
 - Descargar un `Feature` como RQ.

@@ -1,6 +1,6 @@
 # Vocabulario de veredictos y estados — base común
 
-Referencia transversal del plugin **SDD Devkit**. Fija cómo se nombran los veredictos y los estados en
+Referencia transversal del plugin. Fija cómo se nombran los veredictos y los estados en
 los informes que emiten un veredicto —las tres puertas de cierre (`quality-check`, `code-review`,
 `coverage-verify`) y `arch-audit`— y cómo los leen sus consumidores (`work-integrate`, `pr-create`,
 `work-implement`).

@@ -1,6 +1,6 @@
 # Fingerprint canónico de la tubería de cierre (compartida)
 
-Referencia transversal del plugin **SDD Devkit**. Es la **definición canónica y única** de la clave de
+Referencia transversal del plugin. Es la **definición canónica y única** de la clave de
 frescura `FINGERPRINT`: la calculan `quality-check`, `code-review` y `coverage-verify`, y la compara
 `arch-audit` al leer la caché de corrida. Los skills que **ejecutan** la receta llevan una copia literal
 del bloque `EXC`/`FINGERPRINT` en su propio flujo (para correrla sin abrir este archivo); la prueba

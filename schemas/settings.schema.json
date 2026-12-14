@@ -138,11 +138,33 @@
         },
         "scope": {
           "type": "string",
-          "description": "Dónde vive el código bajo prueba. code (por defecto si se omite): en este repositorio, flujo habitual. tests: este repositorio contiene solo pruebas contra un sistema desplegado cuyo código no está aquí; work-implement aplica el modo pruebas (solo tipos TC/FT, sin corrección de código de producción, URLs y credenciales desde .env, registro en test-cases-automation.md en lugar de progress.md). El modo afecta a todo el catálogo: no se diseña ni implementa código funcional, work-define no crea TK, work-plan solo registra incidentes BUG-XXX (nunca WI), coverage-verify no es puerta de cierre y pr-create/work-integrate no lo invocan (N/A), quality-check y code-review auditan solo el código propio, y el diseño o la arquitectura del sistema bajo prueba se solicita al usuario y se documenta tal cual (ver references/implementation.md § Modo pruebas).",
+          "description": "Dónde vive el código bajo prueba. code (por defecto si se omite): en este repositorio, flujo habitual. tests: este repositorio contiene solo pruebas contra un sistema desplegado cuyo código no está aquí; work-implement aplica el modo pruebas (solo tipos TC/FT, sin corrección de código de producción, URLs y credenciales desde .env, registro en test-cases-automation.md en lugar de progress.md). El modo afecta a todo el catálogo: no se diseña ni implementa código funcional, work-define no crea TK, work-plan solo registra incidentes BUG-XXX (nunca WI), coverage-verify no es puerta de cierre y pr-create/work-integrate no lo invocan (N/A), quality-check y code-review auditan solo el código propio, y el diseño o la arquitectura del sistema bajo prueba se solicita al usuario y se documenta tal cual (ver references/scope-tests.md). none: proyecto solo de planificación; aquí solo se especifica (requerimientos, historias, casos de prueba, diseño, investigación, decisiones de arquitectura) y la implementación ocurre fuera. Solo aplican harness-manage, requirement-refine, work-define, test-define, design-define, work-research y arch-manage; no se crean TK, ramas ni commits, y ningún skill ofrece pasos de implementación o de cierre (ver references/scope-none.md).",
           "enum": [
             "code",
-            "tests"
+            "tests",
+            "none"
           ]
+        },
+        "repositories": {
+          "type": "object",
+          "description": "Excepciones de modo por repositorio, solo en una solución multi-repo. La clave es el nombre git del repositorio (el mismo que usan `repositories` de una historia y `repository` de una tarea); el valor fija el scope de ESE repositorio cuando difiere del de la solución. Caso típico: solución code con un submódulo que es su repositorio de pruebas (scope tests). El modo efectivo de una unidad es el del repositorio que modifica (ver references/scope-repositories.md).",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "scope"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "type": "string",
+                "description": "Modo de este repositorio: code o tests.",
+                "enum": [
+                  "code",
+                  "tests"
+                ]
+              }
+            }
+          }
         }
       }
     },
@@ -346,6 +368,14 @@
         "project": {
           "type": "string",
           "description": "Clave del proyecto (Jira) o nombre del proyecto (Azure DevOps)."
+        },
+        "connection": {
+          "type": "string",
+          "description": "Cómo se conecta el plugin al gestor de proyectos. mcp (por defecto si se omite): mediante el MCP del proveedor disponible en el cliente. api: mediante una implementación propia del proyecto (script o CLI); el plugin no la trae. Su uso debe estar documentado en el AGENTS.md del proyecto, en una regla con el marcador <!-- sdd-devkit:pm-api -->; si no lo está, no hay conexión. La conexión es explícita: se usa la declarada y nunca se cambia a la otra por cuenta propia (ver references/project-managers/api.md).",
+          "enum": [
+            "mcp",
+            "api"
+          ]
         },
         "testManagement": {
           "type": "string",

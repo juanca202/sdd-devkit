@@ -16,7 +16,7 @@ Skills que preparan y mantienen la base del proyecto — arquitectura y control 
 
 **Cuándo:** preparar un proyecto (nuevo o existente, uno o varios repositorios) para trabajar con el plugin.
 
-**Produce:** los archivos base del proyecto (`AGENTS.md`, configuración, índices de arquitectura) y una compuerta de calidad mínima. Al terminar sugiere el siguiente paso: en un proyecto de código, iniciar un requerimiento (`requirement-refine`), `work-define` o `work-plan`; en un proyecto de pruebas (`implementation.scope: tests`), conectar el gestor de proyectos (con su URL) para traer historias y planificar sus casos de prueba, o crear casos de prueba desde un requerimiento (`requirement-refine` tipo RQ → `test-define`).
+**Produce:** los archivos base del proyecto (`AGENTS.md`, configuración) y una compuerta de calidad mínima; las primeras decisiones de arquitectura y sus índices los registra `arch-manage`, al que delega. Al terminar sugiere el siguiente paso: en un proyecto de código, iniciar un requerimiento (`requirement-refine`), `work-define` o `work-plan`; en un proyecto de pruebas (`implementation.scope: tests`), conectar el gestor de proyectos (con su URL) para traer historias y planificar sus casos de prueba, o crear casos de prueba desde un requerimiento (`requirement-refine` tipo RQ → `test-define`).
 
 **Según el punto de partida:**
 
@@ -51,6 +51,32 @@ Skills que preparan y mantienen la base del proyecto — arquitectura y control 
 
 
 
+### harness-manage
+
+**Cuándo:** crear, consultar o cambiar la configuración del proyecto — `.sdd-devkit/settings.json` y el `AGENTS.md` de la raíz — sin tocar repositorios ni código. Es el **punto de entrada de un proyecto solo de planificación**, donde `arch-init` no interviene.
+
+**Produce:** `settings.json` conforme al schema (creado desde la plantilla, o completado sin sobrescribir lo que ya tenías) y `AGENTS.md` con sus fuentes de contexto, reglas y stack. Cada cambio se valida antes de escribirse y toca solo la opción pedida. Al pedirle usar un proyecto de Azure DevOps o Jira, comprueba primero que el MCP de ese gestor está conectado y que el proyecto es accesible; si no, no activa la integración.
+
+**Modo del proyecto (`implementation.scope`):** `code` (implementa código), `tests` (solo automatiza pruebas de un sistema externo) o `none` (solo especifica). Con `none` quedan en juego únicamente `harness-manage`, `requirement-refine`, `work-define`, `test-define`, `design-define`, `work-research` y `arch-manage`: no se crean tareas técnicas (`TK-XXX`), ni ramas ni commits, y ningún skill ofrece pasos de implementación o de cierre.
+
+**Ejemplos de invocación:**
+
+```text
+/harness-manage                                   ← muestra la configuración; si falta, ofrece crearla
+/harness-manage init planning                     ← proyecto solo de planificación
+/harness-manage show specification.testCases
+/harness-manage set language en
+/harness-manage set specification.testCases.createDetailsMode never
+/harness-manage set implementation.repositories.pagos-e2e.scope tests   ← multi-repo: marca el repo de pruebas
+/harness-manage connect https://dev.azure.com/mi-org/Pagos
+/harness-manage connect https://dev.azure.com/mi-org/Pagos api    ← por API: exige que AGENTS.md documente el script del proyecto
+/harness-manage disconnect
+/harness-manage sync                              ← pone al día las fuentes de contexto de AGENTS.md
+/harness-manage rule No usar abreviaturas en los títulos de las historias
+```
+
+---
+
 ### plugin-migrate
 
 **Cuándo:** después de actualizar el plugin, para normalizar el contenido que una versión anterior dejó con otra estructura (rutas, plantillas, cabeceras, formatos). También cuando otro skill detecta contenido de una versión anterior y lo deriva aquí — ningún otro skill migra.
@@ -71,7 +97,7 @@ Skills que preparan y mantienen la base del proyecto — arquitectura y control 
 
 **Cuándo:** documentar o cambiar una decisión de arquitectura (ADR) o una norma del proyecto (estándar).
 
-**Produce:** un documento de decisión (`docs/adr/`) y/o un criterio de cumplimiento en un estándar del dominio correspondiente (`docs/standards/`, p. ej. *Testing Standards*).
+**Produce:** un documento de decisión (`docs/adr/`) y/o un criterio de cumplimiento en un estándar del dominio correspondiente (`docs/standards/`, p. ej. *Testing Standards*). Es además el dueño de los índices de ambas carpetas: los crea con el primer documento, los mantiene al día y enlaza cada uno en `AGENTS.md`.
 
 **Según el caso:**
 
@@ -264,7 +290,7 @@ Cada tipo tiene su plantilla; PRD y SRS comparten numeración de secciones. Si h
 
 **Cuándo:** crear o actualizar una historia de usuario. Puede partir de una necesidad descrita por ti, de una especificación ya resuelta con `requirement-refine`, o del informe de un spike viable (`spike-report.md`): en ese caso mapea las preguntas validadas a criterios de aceptación sin volver a preguntarte lo que el informe ya responde. Con el gestor de proyectos vinculado, también **sincroniza** una historia que ya existe allí (`sync #id`): la crea localmente si falta o la actualiza si existe, y si tiene una épica enlazada la registra como su requerimiento (`requirement`) y la descarga como `RQ-XXX` con `requirement-refine` — solo con ese modificador explícito; un `#id` suelto no sincroniza nada, pregunta.
 
-**Produce:** una historia de usuario (`<changesPath>/user-stories/`) con criterios de aceptación; si toca UI y no hereda wireframes, los pide a `design-define` vía subagente, que los genera en `wireframes/` dentro de la carpeta de la historia (`WF-XXX`), y los enlaza desde la historia.
+**Produce:** una historia de usuario (`<changesPath>/user-stories/`) con criterios de aceptación; si toca UI y no hereda wireframes, los pide a `design-define` vía subagente, que los genera en `wireframes/` dentro de la carpeta de la historia (`WF-XXX`), y los enlaza desde la historia. Con un gestor de proyectos conectado (Azure DevOps o Jira), la historia se crea primero allí y su identificador real es el número de la US.
 
 **Estados:** `Draft` (quedan cosas por resolver) · `Ready` (lista para planificar tareas o definir casos de prueba).
 
@@ -325,7 +351,7 @@ Cada tipo tiene su plantilla; PRD y SRS comparten numeración de secciones. Si h
 
 **Produce:** casos de prueba junto al artefacto de origen (historia, tarea de mantenimiento, funcionalidad, o un `RQ-XXX`/`SRS-XXX` de `requirement-refine` — en un PRD/SRS, sobre los `AC-XXX` de su sección 12, como pruebas de aceptación del requerimiento). Si recibe un requerimiento en texto crudo (o un documento adjunto que no vive en el proyecto) **no lo formaliza**: hace handoff a `/requirement-refine`, que elige con el usuario RQ/PRD/SRS, y vuelve con el ID. Un documento que ya existe en el proyecto se procesa en su sitio. No archiva nada (`requirement-refine archive`).
 
-Cada criterio se cubre desde varios ángulos (camino esperado, error, límites — el que aplique) y se marca si la prueba es manual o automatizable.
+Cada criterio se analiza según su **riesgo** (que fija cuántos casos merece) y su **forma** (que elige la técnica ISTQB con la que se derivan: partición de equivalencia, valores límite, tabla de decisión, transición de estados, CRUD, escenarios, combinatoria), y cada caso se marca como manual o automatizable. Un caso de escenario puede anotar en `related_criteria` los criterios que recorre de paso, sin que cuente como cobertura de ellos. Los resultados esperados que la especificación no define se reportan como huecos en vez de inventarse. Opcionalmente genera charters de prueba exploratoria.
 
 **Ejemplos de invocación:**
 
@@ -339,6 +365,7 @@ Cada criterio se cubre desde varios ángulos (camino esperado, error, límites �
 /test-define SRS-004
 /test-define el cliente pide que el login bloquee la cuenta tras 5 intentos fallidos   ← handoff a requirement-refine
 /test-define US-005 solo criterios AC-001 y AC-003
+/test-define US-005 plan "Release 2.4" suites "Smoke, Regresión"   ← plan y suites de prueba (un caso puede ir a varias)
 /test-define sync #4821
 /test-define sync #4830 #4831
 /test-define sync US-4821

@@ -12,11 +12,20 @@ Usa el MCP de Jira; no necesita ningún otro.
 ## Dónde vive el caso de prueba
 
 El caso de prueba es un **issue** de un tipo específico. No hay equivalente al Test Plan → Test Suite de
-otros gestores; lo que lo ancla es **su tipo de issue** y **su vínculo con la historia** que prueba.
+otros gestores; lo que lo ancla es **su tipo de issue** y **su vínculo con la historia** que prueba. El **plan** y las **suites** que
+[`../plans-and-suites.md`](../plans-and-suites.md) resuelva para el caso se materializan con el mismo
+comportamiento que en Azure DevOps, usando los tipos de issue de la app si existen: el plan es un issue de
+tipo plan de pruebas (p. ej. `Test Plan`), cada suite un issue de tipo conjunto de pruebas (p. ej.
+`Test Set`) asociado al plan, y el caso se asocia a **cada** conjunto. Se listan los existentes, se
+reutilizan por nombre y se crea solo el que el usuario nombró (o los iniciales de un proyecto sin ninguno:
+plan con el nombre del proyecto, conjunto con el título del artefacto padre). **Si el proyecto no tiene esos
+tipos, o la conexión no permite asociar casos a ellos**, se degrada solo ese concepto: cada suite va como
+**etiqueta** del issue y el plan queda en el TC local, avisándolo una vez. Al sincronizar, los conjuntos y
+el plan del caso se leen a `suites` y `plan` (o las etiquetas que el usuario confirme como suites).
 
 ## Paso 1 — Resolver el tipo de issue de prueba (antes de crear el TC)
 
-Consultar los tipos de issue del `project` configurado, una vez por corrida:
+Consultar los tipos de issue del `project` configurado, una vez por corrida (en la misma consulta, anotar si existen tipos de **plan** y de **conjunto** de pruebas, que son los que materializan `plan` y `suites`):
 
 | Lo que tiene el proyecto | Qué se hace |
 |--------------------------|-------------|
@@ -24,8 +33,8 @@ Consultar los tipos de issue del `project` configurado, una vez por corrida:
 | Varios candidatos | **Preguntar** cuál usar; no elegir por nombre parecido. |
 | Ninguno | El módulo configurado no corresponde al proyecto: informar al usuario (si usa Zephyr, el valor correcto de `testManagement` es `zephyr`) y continuar con **numeración local secuencial**, sin `work_item`. No crear `Task` ni `Story` como sustituto. |
 
-Los demás objetos de la app (planes, conjuntos y ejecuciones de prueba) **no se crean ni se modifican**
-desde este skill.
+Los planes y conjuntos de prueba de la app se gestionan solo para organizar los casos (ver arriba); las
+**ejecuciones** y sus resultados **no se crean ni se modifican** desde este skill.
 
 ## Paso 2 — Crear el issue de prueba enlazado a su historia
 
@@ -36,7 +45,7 @@ Antes de generar cada archivo local `TC-XXX-[slug].md`, crear el issue vía MCP:
 | **Resumen (`summary`)** | El título GWT del TC (`Dado…, Cuando…, Entonces…`). Si supera 255 caracteres, abreviar conservando el sentido del escenario; el título completo permanece en el encabezado del archivo local (`# TC-{{XXX}} — …`). |
 | **Tipo de issue** | El resuelto en el Paso 1. |
 | **Pasos de ejecución** | El campo de pasos de la app **solo si el MCP lo expone** (en Xray los pasos se gestionan por su propia API, no por los campos estándar de Jira). Si no, dentro de Descripción, bajo «Pasos de ejecución», como tabla con una fila por paso (actor, acción, resultado esperado). |
-| **Descripción** | El resto del documento completo, con los mismos encabezados que el `.md`: Perspectiva, Tipo de prueba, Criterio de aceptación, Artefacto padre, Precondiciones, Datos de prueba, Resultado esperado final, Observaciones. |
+| **Descripción** | El resto del documento completo, con los mismos encabezados que el `.md`: Perspectiva, Técnica, Tipo de prueba, Criterio de aceptación, Criterios relacionados (si el TC los declara), Artefacto padre, Precondiciones, Datos de prueba, Resultado esperado final, Observaciones. |
 | **Prioridad** | `priority` solo si el esquema del proyecto tiene valores equivalentes (`High` / `Medium` / `Low`); si no, queda en Descripción. |
 | **Sprint / componentes / versión / asignado** | Omitir: no son configurables (ver la base común). |
 | **Vínculo con el padre** | Si el artefacto origen (US/WI/FT/RQ) tiene `work_item`, enlazar el issue de prueba a ese issue con el vínculo `tests` (el padre queda «is tested by») o, si la instancia no tiene ese tipo de vínculo, `relates to`. **Obligatorio** cuando el padre tiene `work_item`: es lo que permite reencontrar los TC de una historia. Si el padre no tiene `work_item`, crear el issue sin vínculo y decirlo. |
@@ -99,7 +108,7 @@ intactos; `Obsolete` en vez de borrar). Si cambia el resultado esperado de un TC
 - Crear los TC como `Task`, `Story` o `Sub-task` porque el proyecto no tiene un tipo de issue de prueba.
 - Elegir el tipo de issue de prueba por parecido de nombre cuando hay varios candidatos, sin preguntar.
 - Crear el issue de prueba sin enlazarlo al issue de su historia cuando esta tiene `work_item`.
-- Crear o modificar planes, conjuntos o ejecuciones de prueba de la app.
+- Crear o modificar ejecuciones de prueba o sus resultados; crear un plan o un conjunto que el usuario no nombró cuando ya existen otros; o dejar las suites como etiquetas cuando la app tiene conjuntos de prueba y la conexión permite asociarlos.
 - Omitir los Pasos de ejecución **tanto** del campo de la app **como** de la Descripción — deben quedar
   registrados en algún lugar del issue.
 

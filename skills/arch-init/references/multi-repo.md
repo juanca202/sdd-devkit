@@ -142,10 +142,9 @@ respuesta.
 
 ### 4.1 `AGENTS.md` de la raíz principal (repo de especificaciones)
 
-Copiar `assets/agents-template.md`, pero **sin** las líneas de `docs/adr/README.md` ni
-`docs/standards/README.md` de Fuentes de contexto — este repositorio es siempre "Solo specs" (§ 1) y nunca
-recibe esos dos índices (§ 6), así que apuntar a ellos dejaría un enlace roto; el resto de Fuentes de
-contexto (`README.md`) sí queda local. La sección
+Copiar `${PLUGIN_ROOT}/assets/agents-template.md` tal cual: la plantilla no trae líneas de índices de
+arquitectura, y este repositorio —siempre "Solo specs" (§ 1)— nunca las recibirá (§ 6); la fuente
+`README.md` queda local. La sección
 `# Stack tecnológico` también difiere de un repo único — ver § 7.
 
 ### 4.2 `AGENTS.md` de cada submódulo
@@ -177,7 +176,7 @@ lectura según la tabla.
   submódulo recibió sus propios índices en el Paso 3, puntos 2-3; ruta al **padre**
   (`../docs/adr/README.md` / `../docs/standards/README.md`) si no los recibió (y está anidado).
 - `@README.md` — siempre local (§ 4.3); aplica en anidado y en clone directo. En **repo único** es la
-  única línea de README (`assets/agents-template.md`); no hay padre.
+  única línea de README (`${PLUGIN_ROOT}/assets/agents-template.md`); no hay padre.
 - `@../README.md` — **solo multi-repo**, y solo en el `AGENTS.md` de un submódulo: descripción de la
   solución completa en el repo de especificaciones. No se escribe en el `AGENTS.md` de un repo único ni
   en el del repo de especificaciones (ahí el `@README.md` local ya es esa descripción). En clone directo,
@@ -204,7 +203,7 @@ Los criterios de [Idempotencia / reejecución](../SKILL.md#idempotencia--reejecu
 [3.1 Archivos fuera de formato](../SKILL.md#31-archivos-fuera-de-formato) del `SKILL.md` se aplican **por
 repositorio**: un submódulo puede ya tener su propio `AGENTS.md`/`README.md` (escrito a mano o
 por otra herramienta) sin que eso diga nada sobre el estado del repo de especificaciones, y viceversa —
-comparar cada copia contra la plantilla que le corresponde (`agents-template.md` en la raíz,
+comparar cada copia contra la plantilla que le corresponde (`${PLUGIN_ROOT}/assets/agents-template.md` en la raíz,
 `agents-submodule-template.md` en cada submódulo). Los hallazgos fuera de formato de todas las copias se
 agrupan en la misma mención y se delegan juntos en `/plugin-migrate`.
 
@@ -244,7 +243,9 @@ cambia de sentido según el origen del submódulo:
   índices propios, ni se le pregunta — mismo criterio automático que el repositorio de especificaciones.
 
 Esta decisión se resuelve **antes** de escribir el `AGENTS.md` de cada submódulo (§ 4.2), porque su
-sección Fuentes de contexto depende de ella.
+sección Fuentes de contexto depende de ella. La **creación** de los índices de las raíces elegidas no la
+hace `arch-init`: se delega en `arch-manage` (pista `init-indexes`), dueño de los índices, también antes de
+escribir esos `AGENTS.md`.
 
 ## 7. Formato del stack en `AGENTS.md` (multi-repo)
 

@@ -1,6 +1,6 @@
 # Enlaces a archivos del proyecto (compartida)
 
-Referencia transversal del plugin **SDD Devkit**. Regla única para **toda mención de un archivo o
+Referencia transversal del plugin. Regla única para **toda mención de un archivo o
 carpeta del proyecto** en lo que un skill o un agente genera: artefactos, documentos, informes y
 mensajes al usuario.
 

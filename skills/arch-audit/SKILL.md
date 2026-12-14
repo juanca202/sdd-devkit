@@ -23,7 +23,7 @@ Checking*: no descubre arquitectura nueva (eso lo hace `arch-discover`) ni la do
 `arch-manage`); aquí se toman las normas **ya existentes** como el "deber ser" y se comparan contra
 el "ser" del repositorio.
 
-> **Repositorio solo de pruebas (`implementation.scope: tests`).** Se audita el **código propio del repositorio de pruebas** contra sus normas (estructura de specs, aislamiento, credenciales desde `.env`, convenciones del runner). **No se audita el sistema bajo prueba**: una discrepancia observada en él no es una brecha de arquitectura de este repo, sino un hallazgo que se reporta vía `work-plan` como `WI-XXX` de tipo `bug`. Contrato en [`${PLUGIN_ROOT}/references/implementation.md`](../../references/implementation.md#modo-pruebas-implementationscope-tests--contrato-para-el-catálogo).
+> **Modo del proyecto.** Si `implementation.scope` en `.sdd-devkit/settings.json` vale `tests` (o el repositorio afectado lo declara en `implementation.repositories`), este skill cambia de comportamiento: aplicar su apartado en [`${PLUGIN_ROOT}/references/scope-tests.md`](../../references/scope-tests.md#arch-audit) **antes de continuar**. Con `code` o sin la clave no hay nada que leer.
 
 ## Qué es normativo aquí: el criterio de cumplimiento (CR), no el ADR
 
@@ -71,8 +71,8 @@ primaria del cumplimiento de ese criterio. No se corre el build ni la suite comp
 de arquitectura detectados. Si un criterio no puede confirmarse ni por inspección ni por una fitness
 function, se marca `UNVERIFIABLE` y se anota qué evidencia haría falta — nunca inventar un veredicto.
 Para cada criterio, el skill evalúa si es **apto** para una fitness function (cumplimiento objetivo y
-automatizable — normalmente ya declarado en su columna `Automatizable: yes`), comprueba si ya existe y la
-ejecuta; si es apto pero no existe (`Verificación: Pending`), **sugiere crearla**.
+automatizable — normalmente ya declarado en su columna `Mecanismo`: cualquier valor distinto de `Manual`), comprueba si ya existe y la
+ejecuta; si es apto pero no existe (`Implementación: Pending`), **sugiere crearla**.
 
 **Salida:** un único informe en el `docs/audits/arch-audit-YYYY-MM-DD.md` **de la raíz auditada**, agrupado por prioridad
 (alta / media / baja), donde cada hallazgo referencia el criterio incumplido (`<estándar>/CR-XXX`, con
@@ -115,7 +115,7 @@ cualquier informe y respetar su estructura.
 
 ---
 
-> **Rutas de las referencias compartidas.** `${PLUGIN_ROOT}` es la **raíz del plugin instalado** (la carpeta que contiene `skills/`, `agents/` y `references/`), y toda referencia compartida de este skill se escribe como `${PLUGIN_ROOT}/references/<archivo>.md`. Para resolverla: la raíz es la **carpeta desde la que se cargó este archivo**, dos niveles arriba (`<raíz>/skills/<nombre>/SKILL.md`) — el cliente anuncia esa ubicación al invocar el skill (p. ej. «Base directory for this skill: …»). Si esa ubicación no está disponible, localizar la instalación buscando el manifiesto del plugin: `PLUGIN_ROOT="$(dirname "$(grep -rl '\"name\": *\"sdd-devkit\"' "$HOME/.claude/plugins" --include=plugin.json 2>/dev/null | head -1)")"`. En ambos casos, **verificar antes de usarla** que `$PLUGIN_ROOT/references/language.md` existe. El destino de cada enlace markdown (`../../references/…`) existe solo para navegar el repositorio en GitHub o en un editor: **no** resolverlo desde el directorio de trabajo. **Nunca buscar `references/` en el proyecto**: un `<proyecto>/references/language.md` que no existe no es un archivo que falte, es una ruta mal resuelta — corregir la raíz y volver a leer, sin preguntar al usuario ni saltarse la lectura.
+> **Rutas de las referencias compartidas.** `${PLUGIN_ROOT}` es la **raíz del plugin instalado** (la carpeta que contiene `skills/`, `agents/` y `references/`): dos niveles por encima de este archivo, en la ubicación que el cliente anuncia al cargarlo («Base directory for this skill: …»). Si no la anuncia, localizarla con `PLUGIN_ROOT="$(dirname "$(grep -rl '\"name\": *\"sdd-devkit\"' "$HOME/.claude/plugins" --include=plugin.json 2>/dev/null | head -1)")"` y comprobar que `$PLUGIN_ROOT/references/language.md` existe. Las referencias compartidas se leen **desde ahí, nunca desde el proyecto**: el destino relativo de cada enlace (`../../references/…`) solo sirve para navegar el repositorio, y un `references/` que «no existe» en el proyecto es una ruta mal resuelta, no un archivo que falte.
 
 ## Resolución de idioma
 
@@ -203,7 +203,7 @@ En una **Nueva auditoría desde cero** se ignora el histórico para el análisis
 
 ## Fase 1 — Recopilar las normas (el "deber ser")
 
-1. **Estándares, sus requerimientos y sus criterios** — listar y leer:
+1. **Estándares, sus requerimientos y sus criterios** — listar y leer, **por archivo** y sin asumir que el índice existe:
    ``bash
    ls docs/standards/*.md 2>/dev/null || echo "No hay estándares"
    ``
@@ -224,12 +224,12 @@ En una **Nueva auditoría desde cero** se ignora el histórico para el análisis
    (antes de `## Referencias`). Extraer **de cada fila `CR-XXX`** (la unidad auditable; referencia
    global `<slug-estándar>/CR-XXX`): `ID` (`CR-XXX`), `Requerimiento` (slug del requerimiento al que
    pertenece), `Descripción` (medible, con su palabra clave RFC 2119 si es normativa),
-   `Automatizable` (yes/no), `Enfoque` (`bloqueante` | `warning`; por defecto
-   `bloqueante`) y `Verificación` (un **enlace** al archivo donde vive la verificación — el archivo de checks de su
-   estándar, `scripts/arch/checks/<slug-estándar>.<ext>`, o la evidencia externa registrada en el
-   requerimiento —; `Pending` = pendiente). **Si el estándar no sigue esa
+   `Etapa` (`Local` | `CI/CD` | `Ambos` | `PR/Review`), `Alcance` (`Todo` | `Código nuevo` | `Legacy`), `Enfoque` (`bloqueante` | `warning`; por defecto
+   `bloqueante`), `Mecanismo` (herramienta, `Script propio` o `Manual`) e `Implementación` (un **enlace** al archivo donde vive la verificación — el archivo de checks de su
+   estándar, `scripts/arch/checks/<slug-estándar>.<ext>`, cuando es un script propio; la clase o configuración de la suite dedicada; o la evidencia externa registrada en el
+   requerimiento —; `Pending` = pendiente). Si el estándar tiene `## Estrategia de Línea Base`, leerla: fija qué deuda existente se tolera para los CR de `Alcance` `Todo` o `Legacy`. **Si el estándar no sigue esa
    estructura** (una tabla `### Criterios de cumplimiento` dentro de cada requerimiento en vez de la tabla única,
-   sin columna `Requerimiento`, o con `TODO`/`N/A`/`yes`/`no` en `Verificación` en vez del enlace o `Pending`), leer esas
+   sin columna `Requerimiento`, con las columnas anteriores `Automatizable`/`Verificación` en lugar de `Etapa`/`Alcance`/`Mecanismo`/`Implementación`, o con `TODO`/`N/A`/`yes`/`no` en vez del enlace o `Pending`), leer esas
    tablas igual, señalarlo como observación y **sugerir `/plugin-migrate`** para normalizarlo — la
    migración no se hace desde aquí, y no bloquea la auditoría. **Cada criterio `CR-XXX` es una entrada en la lista de reglas a auditar**,
    contextualizado por el requerimiento que lo agrupa.
@@ -274,7 +274,7 @@ criterios abajo).
 
 Para cada criterio (y regla), marcar si es **apto** para una fitness function, es decir, si su
 cumplimiento es **objetivo y automatizable**. Normalmente el criterio ya lo declara en su columna
-`Automatizable` (`yes`); usarla y, si falta o es un ADR sin criterio, evaluarlo:
+`Mecanismo` (cualquier valor distinto de `Manual`; en un estándar con el formato anterior, `Automatizable: yes`); usarla y, si falta o es un ADR sin criterio, evaluarlo:
 
 - **Apto** — se puede escribir un chequeo determinista que pase/falle sin juicio humano. Ejemplos: "las APIs son GraphQL, no REST", "la capa de dominio no importa infraestructura", "ningún módulo excede X dependencias", "cobertura ≥ 80%", "no se usa `any`".
 - **No apto** — depende de criterio humano o evidencia externa al repo. Ejemplos: "el código debe ser legible", "las decisiones se toman por consenso", "usar TLS en producción". Estos se auditan por inspección o se marcan `UNVERIFIABLE`; **no** se sugiere fitness function.
@@ -336,60 +336,7 @@ no la prioridad de un hallazgo real, que no existe en este caso. Lo mismo aplica
 
 ## Fase 2B — Fitness functions
 
-Para cada criterio **apto** (marcado en la Fase 1), determinar si ya existe una fitness function y, si
-existe, ejecutarla para validar el cumplimiento. Las fitness functions son **por criterio** (`CR-XXX`).
-
-### 0. Preferir la caché de corrida, y luego el runner
-
-**Antes de ejecutar nada, mirar la caché.** `quality-check` corre el runner de validaciones de arquitectura como un check más y persiste el resultado en `.sdd-devkit/quality-check-run.json` (entrada `suites[]` de `type: "architecture"`). Si esa corrida es **fresca** —mismo `FINGERPRINT` canónico, con las mismas reglas que las demás entradas de esa caché—, **reutilizarla** en vez de volver a ejecutar el runner: las validaciones de arquitectura son deterministas. Este skill **no escribe** `quality-check-run.json`; si la caché está obsoleta o ausente, ejecuta el runner aquí y no persiste nada. **La caché aporta la corrida, no el juicio:** el reparto por `CR-XXX`, la clasificación de incumplimientos y el veredicto se hacen igual, aquí. Sin caché fresca, comprobar si el proyecto tiene un **runner** que corre todas las validaciones de una vez
-(`ls scripts/arch/verify.* scripts/arch/checks/* 2>/dev/null`; lo crea `arch-manage`). **Si existe, es la vía
-preferida** — procedimiento completo (comprobaciones exactas de la caché, cómo ejecutar el runner, mapear su
-salida a cada criterio por `CR-XXX`, y el caso de un criterio con enlace en `Verificación` que no aparece en la
-corrida) en [`references/fitness-function-heuristics.md`](references/fitness-function-heuristics.md#preferir-el-runner-de-validaciones). **Si no existe**, continuar con la detección y ejecución individuales (pasos 1-2) y, si hay dos o más fitness functions sueltas, sugerir crear el runner vía `arch-manage`.
-
-### 1. Detectar fitness functions existentes
-
-**Primero, leer la fila del criterio (`CR-XXX`) en la tabla `## Criterios de cumplimiento` de su estándar** (lo escribe
-`arch-manage`). Es la fuente más fiable: si `Verificación` trae un enlace, resolver el archivo enlazado
-(por convención vive en `scripts/arch/checks/<slug-estándar>.<ext>`, p. ej. `checks/testing.mjs` o
-`checks/testing.py`), ejecutar ese estándar vía el runner con su slug y el runtime del stack
-(`node scripts/arch/verify.mjs testing`, `python scripts/arch/verify.py testing`…) y leer la
-línea del `CR-XXX` (salvo que la corrida del paso 0 ya lo haya cubierto); si no hay archivo de checks,
-la verificación es evidencia externa — buscarla en el requerimiento. Si `Automatizable: yes` pero
-`Verificación: Pending`, el criterio es apto pero aún no tiene fitness function → va a las sugerencias
-(paso 3). Si `Automatizable: no`, no automatizarlo.
-
-Si la fila no existe o está incompleta (estándares antiguos, o ADR sin criterio), leer
-[`references/fitness-function-heuristics.md`](references/fitness-function-heuristics.md) para el
-**rastreo heurístico** por señales del stack (tabla de herramientas típicas por ecosistema + comandos
-`grep`/`find` genéricos) y mapear lo encontrado al criterio que valida.
-
-### 2. Ejecutar las fitness functions detectadas
-
-Ejecutar **solo** el chequeo de arquitectura, no la suite completa, usando el comando más acotado disponible:
-
-- Preferir el runner (`node scripts/arch/verify.mjs` o el equivalente del stack, con el slug del estándar para acotar; paso 0) cuando exista; si no, el archivo de checks del estándar localizado por convención (`scripts/arch/checks/<slug-estándar>.<ext>`), el `README`, el manifiesto de tareas del stack — `package.json`, `composer.json`, `Makefile`… — (tarea `test:arch`/`test-arch`/`testArch`, o nombres anteriores como `arch`/`fitness`/`depcruise`; nunca `test:all`, que corre además las suites de pruebas).
-- Ejemplos: `npx depcruise --config .dependency-cruiser.js src`, `mvn -Dtest=*ArchTest test`, `lint-imports`, `pytest -k arch`, `vendor/bin/deptrac analyse`, `dotnet test --filter Category=Architecture`, `go-arch-lint check`.
-- Si el comando exacto es ambiguo o requiere instalar dependencias pesadas, **preguntar al usuario** con la herramienta de preguntas estructuradas antes de ejecutarlo, mostrando el comando propuesto. No ejecutar nada destructivo ni que modifique el repo.
-- Capturar: comando corrido, resultado (**PASS / FAIL / WARN**), y las líneas relevantes de la salida (violaciones concretas con sus rutas). Un criterio `warning` que falla se reporta como **WARN** (no cambia el veredicto ejecutable). Si falla por entorno (falta un runtime/dependencia), registrar **No ejecutable** con el motivo, no marcarlo como incumplimiento.
-
-Alimentar el resultado al estado del criterio en la Fase 2 (PASS → refuerza ✅; FAIL/WARN → ❌/⚠️ con las violaciones como `Incumplimientos`, ponderando el `Enfoque` en la prioridad).
-
-### 3. Criterios aptos SIN fitness function
-
-Si un criterio es **apto** pero no tiene fitness function (`Verificación: Pending`), añadirlo a la lista de **sugerencias**. Para cada uno proponer:
-- **Qué medir** — la característica arquitectónica a comprobar (la `Descripción` del criterio).
-- **Herramienta sugerida** — según el stack (tabla de [`references/fitness-function-heuristics.md`](references/fitness-function-heuristics.md)).
-- **Esbozo** — una frase de cómo sería el chequeo (p. ej. "regla dependency-cruiser: prohibir imports desde `src/api/**` que no sean del esquema GraphQL").
-
-Esto no crea la fitness function (eso es otra tarea); solo la **recomienda** en el informe. Sugerir
-además dejar constancia en el criterio: mantener su columna `Verificación: Pending` (vía `arch-manage`), con el esbozo en el informe,
-para que la próxima auditoría la descubra sin heurística. Al crearla, `arch-manage` investigará la forma
-más común/eficiente de verificarla, instalará lo necesario si hace falta, registrará el chequeo en el
-archivo de checks de su estándar (`scripts/arch/checks/<slug-estándar>.<ext>`, con la trazabilidad
-`CR-XXX` en comentarios y líneas de salida, y el enfoque `bloqueante`/`warning` implementado dentro del
-chequeo) y pondrá en `Verificación` el enlace al archivo de checks, quedando incluida en la ejecución del runner
-(`scripts/arch/verify.<ext>`).
+Para cada criterio **apto** (marcado en la Fase 1), determinar si ya existe una fitness function y, si existe, ejecutarla para validar el cumplimiento; si no existe, sugerir crearla. Procedimiento completo —caché de corrida y runner, detección, ejecución y sugerencias— en [`references/fitness-functions-phase.md`](references/fitness-functions-phase.md). Si ningún criterio es apto (todos `Manual`), esta fase no aplica.
 
 ---
 
@@ -462,7 +409,8 @@ planificar la remediación de los hallazgos de alta prioridad.
 - **Rutas reales, no ejemplos.** Los `src/UserController.php` del ejemplo son ilustrativos; en el informe deben ir siempre rutas verdaderas del repo auditado.
 - **No inventar reglas ni veredictos.** Solo se auditan normas que existan en `docs/standards/` o `AGENTS.md`. Ante evidencia ambigua, preferir ⚠️ o ❔ y explicar la duda, en vez de afirmar un incumplimiento.
 - **Priorizar señal sobre volumen.** Mejor pocos hallazgos sólidos y bien evidenciados que una lista larga de detalles triviales.
-- **Sin estándares ni AGENTS.md:** si no hay ninguna fuente normativa, informarlo y sugerir `arch-init` — bootstrapea `AGENTS.md`, `docs/adr/` y `docs/standards/`, e invoca `arch-discover` por su cuenta si el repo ya tiene implementación — en vez de crear un `AGENTS.md` a mano; no fabricar un informe vacío de reglas inventadas. Si solo hay ADR pero ningún criterio, señalar que las decisiones no han emitido reglas auditables y sugerir emitirlas vía `arch-manage`.
+- **Sin estándares ni AGENTS.md:** si no hay ninguna fuente normativa, informarlo y sugerir `arch-init` — bootstrapea `AGENTS.md` y documenta las primeras decisiones y estándares vía `arch-manage`, e invoca `arch-discover` por su cuenta si el repo ya tiene implementación — en vez de crear un `AGENTS.md` a mano; no fabricar un informe vacío de reglas inventadas. Si solo hay ADR pero ningún criterio, señalar que las decisiones no han emitido reglas auditables y sugerir emitirlas vía `arch-manage`.
+- **Los índices no se asumen.** `docs/adr/README.md` y `docs/standards/README.md` los crea `arch-manage` con el primer documento de cada raíz, así que pueden no existir: **comprobarlo**. El inventario de esta fase se hace **listando los archivos** de `docs/standards/` y `docs/adr/`, nunca leyendo el índice. Si hay documentos y falta su índice —o el índice no coincide con los archivos de la carpeta—, registrarlo como **observación** del informe (no es el incumplimiento de un criterio ni cambia el veredicto) y sugerir `arch-manage` para crearlo o ponerlo al día. Este skill no crea ni corrige índices.
 - **Una raíz de arquitectura por corrida.** No mezclar estándares, checks ni hallazgos del repo principal y de un submódulo en un mismo informe, ni escribir el informe fuera de la raíz auditada. Si el usuario quiere cubrir varias raíces, son varias corridas con varios informes; decirlo explícitamente en vez de auditar todo junto.
 - **Informe inmutable, revalidaciones aparte.** El contenido escrito al crear el informe (resumen, hallazgos, fitness functions, reglas no verificables) no se modifica nunca. Cada revalidación se documenta como una entrada nueva en `## Revalidaciones`; el único campo del contenido original que una revalidación actualiza es `Veredicto` en el frontmatter.
 
@@ -474,6 +422,7 @@ Este `SKILL.md` contiene el flujo completo de las cinco fases. El rastreo heurí
 functions y el mecanismo de verificación de dependencias viven en `references/`; el formato de cada
 hallazgo vive en `assets/`. **Leerlos solo cuando la fase correspondiente lo pida**:
 
+- [`references/fitness-functions-phase.md`](references/fitness-functions-phase.md) — la Fase 2B completa (caché y runner, detección, ejecución, sugerencias). Leer solo si algún criterio es apto para fitness function.
 - [`references/fitness-function-heuristics.md`](references/fitness-function-heuristics.md) — cómo preferir y ejecutar el runner de validaciones (Fase 2B, paso 0), y tabla de herramientas típicas por ecosistema + comandos de rastreo genérico (Fase 2B, paso 1, solo cuando la fila del criterio no exista o esté incompleta).
 - [`references/dependency-verification.md`](references/dependency-verification.md) — flujo completo (extraer, comprobar, preguntar, instalar o dejar constancia) para las dependencias que implican las normas auditadas. Leer en la Fase 3.5.
 - [`references/revalidation.md`](references/revalidation.md) — procedimiento completo de la Fase 0 cuando el usuario elige revalidar un informe previo en vez de auditar desde cero.

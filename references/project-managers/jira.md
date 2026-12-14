@@ -1,6 +1,6 @@
 # Integración con Jira — base común (compartida)
 
-Referencia transversal del plugin **SDD Devkit**. Contiene todo lo que es **igual para cualquier skill**
+Referencia transversal del plugin. Contiene todo lo que es **igual para cualquier skill**
 que hable con Jira: activación, configuración, verificación del MCP, clave del issue y número local,
 construcción de la URL, límites de formato y el contrato de sincronización. Es el equivalente de
 [`azure-devops.md`](azure-devops.md) para el `provider` `jira`: mismo contrato, otros nombres.
@@ -14,7 +14,7 @@ de issue crea o lee, cómo lo ancla y qué campos usa.
 | `test-define` | Crea el caso de prueba en la **herramienta de pruebas** del proyecto (`testManagement`: Zephyr por defecto), enlazado a la historia; con `sync` **lee** los existentes (por TC o por historia padre), sin escribir. Un módulo por herramienta — [`skills/test-define/references/jira.md`](../../skills/test-define/references/jira.md) |
 | `work-research` | **Solo lee**: obtiene, enruta y propaga — [`skills/work-research/references/jira.md`](../../skills/work-research/references/jira.md) |
 | `requirement-refine` | **Solo baja**: con `sync <clave>` (o cuando `work-define sync` lo delega) descarga un `Epic` como `RQ-<n>` (instantánea de la épica en `references/`, `work_item` en el frontmatter); sin `push` — [`skills/requirement-refine/references/jira.md`](../../skills/requirement-refine/references/jira.md) |
-| `work-define` | Al redactar **no escribe** en Jira (secuencial local). Con `sync <clave>` **baja** una `Story` como `US-<n>` local — la crea si falta, la actualiza si existe, y enlaza su épica como `requirement` (RQ descargado por `requirement-refine`); con `sync … push` **sube** la US local al issue — [`skills/work-define/references/jira.md`](../../skills/work-define/references/jira.md) |
+| `work-define` | Al redactar una historia **nueva** la **crea primero en Jira** y usa su identificador como número; una US ya creada no se modifica sin `push`. Con `sync <clave>` **baja** una `Story` como `US-<n>` local — la crea si falta, la actualiza si existe, y enlaza su épica como `requirement` (RQ descargado por `requirement-refine`); con `sync … push` **sube** la US local al issue — [`skills/work-define/references/jira.md`](../../skills/work-define/references/jira.md) |
 
 > **Vocabulario.** Los `SKILL.md` y sus flujos hablan de «work item» y de `#id`. En Jira el work item es
 > un **issue** y su identificador es la **clave** (`PAG-123`). Donde un flujo acepta `#id`, aquí se
@@ -61,6 +61,12 @@ deben contener nada específico de Jira**.
 
 ## Paso común — Verificar disponibilidad del MCP
 
+> **Conexión por API.** Si `project-management.md` resolvió `connection = api`, este paso es la operación
+> **Verificar** que el `AGENTS.md` del proyecto documenta, y todo lo que esta referencia y los deltas de cada
+> skill piden «vía MCP» se hace con las operaciones documentadas ahí — ver [`api.md`](api.md). Si `AGENTS.md`
+> no las documenta, no hay conexión. Lo demás (mapeo de campos, identificadores, límites,
+> degradación cuando la conexión no está disponible) se aplica igual.
+
 Comprobar si existe una herramienta MCP de Jira disponible en el cliente actual (p. ej. el MCP de
 Atlassian, `mcp_atlassian_*`, `jira_*` o similar).
 
@@ -73,7 +79,7 @@ Atlassian, `mcp_atlassian_*`, `jira_*` o similar).
   Para habilitar la sincronización, conecta el MCP de Jira desde el menú de herramientas.
   ```
 
-  - Los skills que **crean** artefactos (`work-plan`, `test-define`) continúan con **ID secuencial
+  - Los skills que **crean** artefactos (`work-define`, `work-plan`, `test-define`) continúan con **ID secuencial
     local** (ver [`../artifacts.md`](../artifacts.md#identificadores-y-numeración)).
   - Los skills que **leen** (`work-research`) piden al usuario que aporte el contenido manualmente.
 

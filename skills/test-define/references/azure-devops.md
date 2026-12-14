@@ -18,18 +18,22 @@ es best-effort, **la pertenencia al Test Suite no es opcional**.
 
 ## Paso 1 — Resolver la jerarquía (antes de crear el TC)
 
-Ninguno de los dos niveles se crea si ya existe uno con el nombre correcto — **reutilizar siempre el
-existente**.
+Qué plan y qué suites le tocan a cada caso lo decide
+[`plans-and-suites.md`](plans-and-suites.md) (lo que indique el usuario, lo existente, la inferencia por
+nombre o la pregunta). Aquí se materializa en Azure Test Plans. Ningún nivel se crea si ya existe uno con
+ese nombre — **reutilizar siempre el existente**.
 
-1. **Test Plan** — su nombre es el del **proyecto de Azure DevOps** al que está vinculado el repo
-   (el `project` resuelto en `project-management.md`).
-   Buscarlo vía MCP en el proyecto; **si no existe, crearlo** antes de continuar.
-2. **Test Suite** — su nombre es el de la **historia de usuario o work item padre** del artefacto
-   origen: el título completo tal como aparece en su `README.md` (p. ej.
-   `US-003: Endpoint de autenticación`, o el título del `WI-XXX` / `FT-XXX` correspondiente).
-   Buscarlo vía MCP **dentro del Test Plan resuelto**; si no existe, crearlo ahí.
+1. **Listar lo que hay**: los Test Plans del proyecto y, del plan candidato, sus Test Suites. Es el
+   insumo de la resolución; sin esa lista no se asigna ni se pregunta nada.
+2. **Test Plan** — el resuelto para el caso. Buscarlo por nombre; se **crea** solo si el usuario lo nombró
+   y no existe, o si el proyecto no tiene ninguno: en ese caso el inicial lleva el nombre del **proyecto
+   de Azure DevOps** (el `project` resuelto en `project-management.md`).
+3. **Test Suites** — cada una de las resueltas para el caso, **directamente bajo la raíz del plan** (suites
+   estáticas, sin anidar). Buscar cada una por nombre dentro del plan; se **crea** solo la que el usuario
+   nombró y no existe, o la inicial cuando el plan no tiene ninguna: lleva el título completo del
+   **artefacto padre** tal como aparece en su `README.md` (p. ej. `US-003: Endpoint de autenticación`).
 
-Extraer los identificadores de ambos (creados o reutilizados): anclan el Test Case en el lugar correcto.
+Extraer los identificadores del plan y de cada suite (creados o reutilizados): anclan el Test Case en el lugar correcto.
 
 ## Paso 2 — Crear el Test Case dentro del Test Suite
 
@@ -41,9 +45,9 @@ Suite resuelto**, nunca como work item aislado:
 | **Título** | El título GWT del TC (`Dado…, Cuando…, Entonces…`). Si supera 255 caracteres, abreviar conservando el sentido del escenario; el título completo permanece en el encabezado del archivo local (`# TC-{{XXX}} — …`). |
 | **Tipo de work item** | `Test Case` (o el equivalente configurado en el proyecto). |
 | **Pasos de ejecución** | Campo dedicado `Microsoft.VSTS.TCM.Steps` si existe: un paso del work item por cada fila de la tabla **Pasos de ejecución** (acción del actor + resultado esperado). Si el MCP no lo expone, incluirlos dentro de Descripción. |
-| **Descripción** | El resto del documento completo, con los mismos encabezados que el `.md`: Perspectiva, Criterio de aceptación, Artefacto padre, Precondiciones, Datos de prueba, Resultado esperado final, Observaciones. |
+| **Descripción** | El resto del documento completo, con los mismos encabezados que el `.md`: Perspectiva, Técnica, Criterio de aceptación, Criterios relacionados (si el TC los declara), Artefacto padre, Precondiciones, Datos de prueba, Resultado esperado final, Observaciones. |
 | **Iteración / Area Path** | Omitir: no son configurables (ver la base común). ADO aplica los valores por defecto del proyecto. |
-| **Test Suite** | Agregar el TC al Test Suite resuelto en el Paso 1 (mecanismo que provea el MCP). **Obligatorio.** |
+| **Test Suites** | Agregar el TC a **cada** Test Suite resuelta en el Paso 1 (mecanismo que provea el MCP); un mismo caso puede estar en varias. **Al menos una es obligatoria.** Registrar en el TC local `plan` y `suites` con esos nombres. |
 | **Padre** | Trazabilidad adicional, best-effort: si el artefacto origen (US/WI/FT) tiene un `work_item` en su encabezado, vincular el TC a ese work item con la relación «Tests» / «Tested By». |
 
 Tras la llamada, extraer el `id` numérico y usarlo como número del TC: `TC-<ado_id>-[slug].md`.
@@ -54,7 +58,7 @@ Verificar que no exista ya `TC-<ado_id>-*.md` en el `test-cases/` del artefacto 
 Solo con el modificador explícito `sync` de `SKILL.md`, que crea los TC locales que falten y actualiza los que existan. **Por defecto, bajada ADO → repo**: aquí no se crea ni se
 modifica ningún work item, plan ni suite. La subida existe solo con `sync … push`: diff inverso, confirmación
 y escritura de lo confirmado con el mapeo del Paso 2 (título, `Microsoft.VSTS.TCM.Steps`, prioridad, parámetros); un
-TC sin `work_item` se ofrece crear dentro del Test Suite del padre (Paso 1) **sin renumerar** el TC
+TC sin `work_item` se ofrece crear en el plan y las suites de su frontmatter (Paso 1) **sin renumerar** el TC
 local; `System.State`, suite y relaciones no se tocan salvo petición expresa. Degradación sin MCP: pedir el contenido pegado (título, pasos,
 parámetros) e indicar el `id`.
 
@@ -82,6 +86,7 @@ sugerir `/work-define sync #<id>`.
 | `Microsoft.VSTS.TCM.AutomationStatus`, `System.Tags`, título | `Tipo de prueba` y `Perspectiva` | Solo si lo dicen de forma explícita (etiquetas `api`, `e2e`, `content`/`contenido`, `style`/`estilo`, `manual`, `happy`, `error`, `limite`/`boundary`, o el título). Si no, se preguntan en la tanda única del flujo; con `createDetailsMode: never`, `Draft` con laguna. `AutomationStatus = Automated` **no** fija el tipo. |
 | Descripción, título o etiquetas que citen un identificador de criterio (`AC-003`, `CA-2`, `1.1`) | `Criterio de aceptación` y `criterion=` de la marca | Solo si el identificador **existe verbatim** en la sección de criterios del padre local; si no existe o no se cita, se pregunta en la tanda única (o queda `—` y `Draft`). |
 | Relación «Tests» / suite | `Artefacto padre` y `parent=` | El padre local resuelto arriba. |
+| Test Plan y Test Suites que contienen el caso | `plan` y `suites` | El nombre del plan y el de **todas** las suites donde está, tal cual. Si el caso está en más de un plan, preguntar cuál es el suyo y anotar los demás en Observaciones. |
 | Comentarios y adjuntos | **Observaciones** | Citar como fuente; no copiar como especificación. |
 
 ### Actualizar — qué compara
@@ -102,8 +107,8 @@ intactos; `Obsolete` en vez de borrar). Si cambia el resultado esperado de un TC
 
 - Crear el Test Case como work item aislado sin resolver ni asignar su Test Plan y Test Suite.
 - Crear un Test Plan o Test Suite nuevo cuando ya existe uno con el nombre correcto.
-- Nombrar el Test Suite con un texto distinto al título de la US/WI/FT padre (p. ej. una descripción
-  libre), rompiendo la trazabilidad de la jerarquía.
+- Crear un plan o una suite que el usuario no nombró cuando ya existen otros, o dar a la suite inicial de un plan vacío un nombre distinto del título de la US/WI/FT padre.
+- Añadir el caso a una sola suite cuando se resolvieron varias, anidar suites, o duplicar el Test Case para que aparezca en dos.
 - Omitir los Pasos de ejecución **tanto** del campo `Steps` **como** de la Descripción cuando el MCP no
   expone un campo dedicado — deben quedar registrados en algún lugar del work item.
 

@@ -13,7 +13,7 @@ Skill **genérico** de investigación. Recopila información, la sintetiza y la 
 > artefactos existentes ni genera código. Tampoco genera el plan de
 > implementación: ese paso lo continúan `work-define` o `work-plan`.
 
-> **Repositorio solo de pruebas (`implementation.scope: tests`).** La investigación se limita a **cómo probar** el sistema bajo prueba: herramientas y estrategias de automatización, datos y entornos de prueba, acceso (MCP, credenciales vía `.env`), reproducción y análisis de un hallazgo para documentarlo como **incidente `BUG-XXX`** (flujo *Analizar issue*, que en este modo hace *handoff* a `work-plan` para registrarlo, no para planificar un `bug-fix`). **No se investigan soluciones técnicas, de diseño ni de arquitectura del sistema bajo prueba** (cómo debería implementarse un endpoint, qué modelo conviene, cómo corregir el defecto): eso pertenece al repositorio de la aplicación y allí se remite al usuario. Si para probar hace falta conocer un contrato de API, un flujo o un modelo, se **pide al usuario** y se documenta tal cual lo entrega, marcando el origen. Contrato en [`${PLUGIN_ROOT}/references/implementation.md`](../../references/implementation.md#modo-pruebas-implementationscope-tests--contrato-para-el-catálogo).
+> **Modo del proyecto.** Si `implementation.scope` en `.sdd-devkit/settings.json` vale `tests` o `none` (o el repositorio afectado declara el suyo en `implementation.repositories`), este skill cambia de comportamiento: aplicar su apartado en [`${PLUGIN_ROOT}/references/scope-tests.md`](../../references/scope-tests.md#work-research) o [`${PLUGIN_ROOT}/references/scope-none.md`](../../references/scope-none.md#work-research) **antes de continuar**. Con `code` o sin la clave no hay nada que leer.
 
 Este archivo contiene **solo lo transversal**. El procedimiento de cada flujo vive en su propio archivo de `references/`, que se carga **únicamente** cuando ese flujo se selecciona.
 
@@ -34,7 +34,7 @@ El flujo se determina por la **entrada** en el Paso 1. **No mezclar flujos** en 
 
 Cada flujo se identifica **por su nombre**, nunca por su número de fila: el orden de la tabla es de lectura, no un identificador.
 
-Los cuatro flujos de análisis se solapan en sus señales de entrada; los criterios de desempate están en [Desempates](#desempates), dentro del Paso 1.
+Los cuatro flujos de análisis se solapan en sus señales de entrada; los criterios de desempate están en [Desempates](references/tie-breaks.md), dentro del Paso 1.
 
 ---
 
@@ -161,7 +161,7 @@ Si no hay sesión de implementación activa, ejecutar de forma interactiva con e
 
 ## Rutas de las referencias compartidas
 
-`${PLUGIN_ROOT}` es la **raíz del plugin instalado** (la carpeta que contiene `skills/`, `agents/` y `references/`), y toda referencia compartida de este skill se escribe como `${PLUGIN_ROOT}/references/<archivo>.md`. Para resolverla: la raíz es la **carpeta desde la que se cargó este archivo**, dos niveles arriba (`<raíz>/skills/<nombre>/SKILL.md`) — el cliente anuncia esa ubicación al invocar el skill (p. ej. «Base directory for this skill: …»). Si esa ubicación no está disponible, localizar la instalación buscando el manifiesto del plugin: `PLUGIN_ROOT="$(dirname "$(grep -rl '\"name\": *\"sdd-devkit\"' "$HOME/.claude/plugins" --include=plugin.json 2>/dev/null | head -1)")"`. En ambos casos, **verificar antes de usarla** que `$PLUGIN_ROOT/references/language.md` existe. El destino de cada enlace markdown (`../../references/…`) existe solo para navegar el repositorio en GitHub o en un editor: **no** resolverlo desde el directorio de trabajo. **Nunca buscar `references/` en el proyecto**: un `<proyecto>/references/language.md` que no existe no es un archivo que falte, es una ruta mal resuelta — corregir la raíz y volver a leer, sin preguntar al usuario ni saltarse la lectura.
+`${PLUGIN_ROOT}` es la **raíz del plugin instalado** (la carpeta que contiene `skills/`, `agents/` y `references/`): dos niveles por encima de este archivo, en la ubicación que el cliente anuncia al cargarlo («Base directory for this skill: …»). Si no la anuncia, localizarla con `PLUGIN_ROOT="$(dirname "$(grep -rl '\"name\": *\"sdd-devkit\"' "$HOME/.claude/plugins" --include=plugin.json 2>/dev/null | head -1)")"` y comprobar que `$PLUGIN_ROOT/references/language.md` existe. Las referencias compartidas se leen **desde ahí, nunca desde el proyecto**: el destino relativo de cada enlace (`../../references/…`) solo sirve para navegar el repositorio, y un `references/` que «no existe» en el proyecto es una ruta mal resuelta, no un archivo que falte.
 
 ## Resolución de idioma
 
@@ -213,33 +213,7 @@ Una vez elegido el flujo, **cargar su archivo de** `references/` y seguirlo. No 
 
 ### Desempates
 
-Cuando una entrada dispara dos reglas, manda el **objeto de la duda**, no el orden de la lista:
-
-| Ambigüedad                               | Criterio                                                                                                                                                                                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Test case vs. issue**                  | Si lo dudoso es **la prueba** —si está bien planteada, si cubre lo que dice, si pasa cuando no debería— es *test case*. Si lo dudoso es **el comportamiento del sistema** y la prueba solo es la evidencia, es *issue*.                          |
-| **Legado vs. issue**                     | *Legado* parte de código **sin requerimientos** y documenta lo que hace; *issue* parte de un **defecto conocido**. Si al documentar aparece un bug, se ofrece *issue* como segunda ejecución, no se mezcla.                                          |
-| **Legado vs. migración**                 | Manda el objetivo: **mover** el código a otro proyecto es *migración* aunque el origen sea legado (su discovery ya cubre la verificación de comportamiento); *legado* solo si el objetivo es **documentarlo y cubrirlo con pruebas** donde está. |
-| **Libre vs. legado**                     | Leer código para **responder una pregunta** es *investigación libre*. Solo es *legado* si el objetivo es **producir** `FT-XXX` y sus pruebas.                                                                                                    |
-| **Cualquiera vs. decisiones pendientes** | Un artefacto en contexto no gana por sí solo: si la entrada describe un defecto, una prueba dudosa o una migración, ese artefacto es **contexto**, no el objeto de la investigación.                                                             |
-
-En cualquier flujo, antes de investigar:
-
-- **Clarificar lagunas de alcance.** Si la entrada tiene vacíos que impedirían una
-investigación de calidad (alcance impreciso, contexto faltante, restricciones no mencionadas), resolverlos con la herramienta de preguntas estructuradas.
-- **Formular la pregunta de investigación** en una oración concisa y confirmarla:
-opciones [Confirmar] / [Cancelar] — el ajuste llega por respuesta libre, no como opción; si el usuario pide uno, aplicarlo y volver a formular la pregunta. No investigar hasta recibir confirmación. Qué forma toma la pregunta según el flujo:
-
-  | Flujo                          | La pregunta es…                                                                                                               |
-  | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-  | Investigación libre            | El tema, acotado a un dominio                                                                                                 |
-  | Analizar decisiones pendientes | «¿Qué falta decidir o aclarar en para poder planificarlo/implementarlo?»                                                      |
-  | Analizar issue                 | «¿Por qué ocurre y qué prueba lo demuestra?» — requiere antes el reporte normalizado mínimo (observado, esperado, disparador) |
-  | Analizar test case             | «¿ verifica realmente , y la implementación lo satisface?»                                                                    |
-  | Analizar legado                | «¿Qué hace hoy *<código en alcance>* y qué features y reglas implementa?»                                                     |
-  | Analizar migración             | El objetivo de la migración: qué se migra y de qué origen a qué destino                                                       |
-
----
+Si las señales encajan en más de un flujo, aplicar los criterios de [`references/tie-breaks.md`](references/tie-breaks.md) antes de preguntar.
 
 ## Paso 2 — Cargar contexto
 

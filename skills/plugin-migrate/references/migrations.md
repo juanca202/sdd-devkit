@@ -13,9 +13,10 @@ cada copia contra la plantilla que le corresponde.
 
 ## 1. Archivos del harness fuera del formato de su plantilla
 
-**Plantillas vigentes:** `${PLUGIN_ROOT}/skills/arch-init/assets/` — `agents-template.md` (raíz) /
-`agents-submodule-template.md` (submódulo), `adr-index-template.md`,
-`standards-index-template.md`. **`CLAUDE.md` y `.agents/MEMORY.md` ya no tienen plantilla: dejaron de ser parte
+**Plantillas vigentes:** `${PLUGIN_ROOT}/assets/agents-template.md` (raíz),
+`${PLUGIN_ROOT}/skills/arch-init/assets/agents-submodule-template.md` (submódulo) y, para los índices,
+`${PLUGIN_ROOT}/skills/arch-manage/assets/` — `adr-index-template.md`, `standards-index-template.md`. Un
+índice **ausente** no es un archivo fuera de formato: lo crea `arch-manage` con el primer documento. **`CLAUDE.md` y `.agents/MEMORY.md` ya no tienen plantilla: dejaron de ser parte
 del harness** — ver las familias 7 y 11.
 
 **Detección:** `AGENTS.md`, `docs/adr/README.md` o
@@ -45,6 +46,10 @@ preguntar si fusionar, reemplazar o dejar como está.
    nunca este skill.
 4. **Contenido sin sección equivalente:** conservarlo al final bajo un encabezado propio, nunca
    descartarlo, y mencionarlo al presentar el diff.
+5. **Líneas de los índices en `# Fuentes de contexto`:** la plantilla ya no las trae — hay una por índice
+   **que exista** (`${PLUGIN_ROOT}/references/harness.md`). Las que el `AGENTS.md` original tenga y
+   apunten a un índice existente se **conservan**; no se añade la de un índice que no existe (la añade
+   `arch-manage` al crearlo) y la que apunte a un índice ausente se muestra en el diff para quitarla.
 
 Si el usuario declina la normalización de un archivo, dejarlo intacto y registrar en el cierre que queda
 fuera de formato — el resto del catálogo lee estos archivos por sus títulos de sección y puede no verlos.
@@ -57,7 +62,7 @@ anteriores escribían (p. ej. `trackingEnabled` y `trackingUrl` en la raíz, o `
 por `additionalProperties: false`), o por claves obligatorias que entonces no existían.
 
 **Normalización:** eliminar las claves que el schema rechaza y añadir las obligatorias que falten con los
-valores de `${PLUGIN_ROOT}/skills/arch-init/assets/settings-template.json` — **sin tocar ningún valor
+valores de `${PLUGIN_ROOT}/assets/settings-template.json` — **sin tocar ningún valor
 que el usuario ya fijó**. El archivo nunca se reescribe entero.
 
 **Renombres con valor conservado** (no se pierden ajustes del usuario): `specification.testCases.mode` →
@@ -177,10 +182,25 @@ omite y queda como laguna reportada, para cerrarse con el skill dueño. Los cons
 ## 6. Estándares de dominio con formato anterior
 
 **Detección:** un `docs/standards/…` con tablas de criterios **por requerimiento** en vez de la tabla única
-`## Criterios de cumplimiento`, sin columna `Requerimiento`, o con la columna `Verificación` en
+`## Criterios de cumplimiento`, sin columna `Requerimiento`, con las columnas anteriores `Automatizable` y
+`Verificación` en lugar de `Etapa` · `Alcance` · `Mecanismo` · `Implementación`, o con
 `yes`/`no`/`TODO`/`N/A` en vez de **enlace o `Pending`**.
 
-**Normalización:** consolidar en la tabla única (ids `CR-XXX` conservados); en `Verificación`, si el
+**Normalización:** consolidar en la tabla única (ids `CR-XXX` conservados), con las columnas vigentes
+`ID | Requerimiento | Descripción | Etapa | Alcance | Enfoque | Mecanismo | Implementación`
+(plantilla `${PLUGIN_ROOT}/skills/arch-manage/assets/standard-template.md`). Las columnas anteriores se
+convierten así, sin inventar lo que no se pueda derivar:
+
+| Antes | Ahora |
+|-------|-------|
+| `Automatizable: no` | `Mecanismo: Manual` · `Etapa: PR/Review` |
+| `Automatizable: yes` con `Verificación` enlazando `scripts/arch/checks/…` | `Mecanismo: Script propio` · `Etapa: Local` |
+| `Automatizable: yes` con otro enlace (clase de pruebas, configuración de una herramienta, job de CI) | `Mecanismo`: el nombre de esa herramienta si el enlace lo deja claro; `Etapa`: `CI/CD` si enlaza un job o pipeline, `Local` si no. Lo que no sea evidente **se pregunta** en la tanda de confirmación |
+| `Automatizable: yes` con `Verificación: Pending` | `Mecanismo`: se pregunta (o `Script propio` si el usuario no lo sabe aún) · `Implementación: Pending` |
+| `Verificación` (enlace o `Pending`) | `Implementación`, con el mismo valor |
+| — | `Alcance: Todo` (un estándar anterior no tiene `## Estrategia de Línea Base`) |
+
+En `Implementación`, si el
 chequeo del CR existe en el archivo de checks localizado por convención
 (`scripts/arch/checks/<slug-estándar>.<ext>`, con el `CR-XXX` en su contenido), escribir el **enlace**
 relativo a ese archivo; si no existe, `Pending`. No crear fitness functions aquí — eso es de
@@ -386,7 +406,7 @@ heredan la regla por `@../AGENTS.md` y la plantilla de submódulo no la lleva. S
 raíz principal, tampoco: sugerir `/arch-init`.
 
 **Normalización:** insertar la regla, copiada **tal cual** de
-`${PLUGIN_ROOT}/skills/arch-init/assets/agents-template.md` (con su comentario-marcador), como **primera**
+`${PLUGIN_ROOT}/assets/agents-template.md` (con su comentario-marcador), como **primera**
 regla de `# Reglas generales`, sin tocar ni reordenar las reglas del usuario. Si el usuario ya tenía una
 regla propia sobre el mismo tema que la contradice (p. ej. «mantener sincronizados los specs archivados»),
 no decidir por cuenta propia: mostrar ambas y preguntar cuál queda. Cuando la familia 1 ya va a normalizar
@@ -398,7 +418,7 @@ los skills del catálogo, no en el trabajo libre con el agente.
 
 ## 14. Casos de prueba con el tipo `Visual Test`
 
-**Valores vigentes de `test_type`** (`${PLUGIN_ROOT}/skills/test-define/SKILL.md`, Paso 3): `Manual`, o uno
+**Valores vigentes de `test_type`** (`${PLUGIN_ROOT}/skills/test-define/references/writing-test-cases.md`): `Manual`, o uno
 o varios de `Unit`, `Integration`, `API Test`, `Content Test`, `Style Test`, `E2E`. Versiones anteriores
 tenían un único tipo `Visual Test` para toda verificación de interfaz que no fuera un recorrido completo;
 hoy se separa en `Content Test` (qué se muestra: textos, etiquetas, mensajes, datos visibles) y

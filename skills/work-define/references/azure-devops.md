@@ -9,10 +9,11 @@ Este archivo contiene **solo el delta de `work-define`**. Se activa desde el mod
 (flujo [Sincronizar](flow.md#flujo-sincronizar-una-historia-desde-el-gestor-de-proyectos-sync) en `flow.md`), que crea la US local
 si no existe y la actualiza si ya existe.
 
-> **Rol de esta integración: bajar por defecto, subir solo con `push`.** Al redactar, `work-define` **no
-> crea ni modifica work items** en ADO. `sync` trae el work item al repositorio (ADO → repo); `sync … push`
-> sube la US local al work item (repo → ADO) únicamente cuando el usuario lo pide — ver «Dirección de la
-> sincronización» en la base común y [Subida (`push`)](#subida-push) abajo.
+> **Rol de esta integración: crear al redactar, bajar por defecto, subir solo con `push`.** Una historia
+> **nueva** se crea primero en ADO y toma su identificador (ver [Creación al redactar](#creación-al-redactar)).
+> A partir de ahí, `sync` trae el work item al repositorio (ADO → repo) y `sync … push` sube la US local
+> (repo → ADO) únicamente cuando el usuario lo pide — ver «Dirección de la sincronización» en la base común
+> y [Subida (`push`)](#subida-push) abajo. Editar la US local nunca modifica el work item por sí solo.
 
 > **Degradación sin MCP.** Igual que `work-research`: no se crea nada con secuencial local en silencio.
 > ```
@@ -143,6 +144,26 @@ no, se omite y se dice en el cierre.
   <changesPath>/user-stories/US-4821-pago-con-tarjeta/ · requerimiento RQ-4500 (Epic #4500), Ready» y ofrece
   `/test-define` según `createMode`.
 
+## Creación al redactar
+
+Con la integración activa y el MCP disponible, **antes de escribir la carpeta local** de una historia nueva:
+
+1. **Crear el work item** en el `project` configurado, de tipo `User Story` o `Product Backlog Item` según el proceso del proyecto, con el mapeo de
+   [Subida (`push`)](#subida-push): título, Descripción (COMO/QUIERO/PARA) y Contexto, y Criterios de
+   aceptación con sus `AC-XXX`. No se fijan estado, iteración ni asignación: quedan los valores por defecto
+   del proyecto.
+2. **Enlazar al padre** si la historia deriva de un requerimiento que tiene `work_item` (una épica): es
+   *best-effort* — si el enlace falla, se informa y la historia se crea igual.
+3. **Usar su identificador como número de la US** — el `id` numérico, sin padding (regla «El ID de ADO manda sobre el secuencial local» de la base común) —, comprobando antes
+   que no exista ya `US-<id>-*` en `<changesPath>/user-stories/` ni en `<archivedPath>/user-stories/`.
+4. **Registrar `work_item`** (`system`, `id`, `url`) en el frontmatter de la US y escribir la carpeta.
+
+- **Sin MCP:** avisar con el mensaje de la base común y continuar con **secuencial local**; la US queda sin
+  `work_item` y podrá subirse después con `sync … push`, conservando su número local.
+- **Si la creación falla** (permisos, tipo inexistente en el proceso): no escribir la US con un número
+  inventado; informar el error y preguntar si se continúa con secuencial local.
+- **Una historia, un work item.** Nunca crear un segundo para una US que ya tiene `work_item`.
+
 ## Subida (`push`)
 
 Solo con `sync … push` explícito. Leer el work item y la US local, presentar el **diff inverso** (lo que
@@ -161,7 +182,7 @@ Si el work item sincronizado tiene relaciones «Tested By» (o una Test Suite co
 
 ## Anti-patrones (propios de este delta)
 
-- Crear o modificar el work item en ADO sin `push` explícito; con `push`, tocar el estado, el tipo o el padre, o crear un segundo work item para una US que ya tiene `work_item`.
+- Modificar en ADO una US ya creada sin `push` explícito (la **creación** al redactar una historia nueva sí escribe: ver «Creación al redactar»); con `push`, tocar el estado, el tipo o el padre, o crear un segundo work item para una US que ya tiene `work_item`.
 - Sincronizar un `Feature`/`Epic` como si fuera una historia, o una `Task`/`Bug` como US.
 - Abrir una tanda de preguntas aparte para el RQ, o confirmar sus criterios por cuenta propia sin devolver las respuestas a `/requirement-refine`.
 - Redactar el `RQ-XXX` de la épica desde aquí en vez de delegarlo en `/requirement-refine`, descargar una épica que ya tiene documento local, o tratar un `Feature` como requerimiento.

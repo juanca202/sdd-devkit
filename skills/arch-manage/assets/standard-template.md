@@ -62,11 +62,14 @@ criterios de cumplimiento se redactan más abajo, en la tabla única `## Criteri
 La unidad verificable y trazable NO es el requerimiento, sino cada **criterio de cumplimiento** (`CR-XXX`).
 La sección `## Criterios de cumplimiento`, al final del documento (antes de `## Referencias`), reúne en
 una sola tabla los criterios medibles de TODOS los requerimientos de arriba (p. ej. cobertura ≥ 80%), cada
-uno con ID `CR-XXX` (único en el estándar, correlativo a través de todos los requerimientos), si es
-Automatizable (fitness function) y su Verificación (enlace al archivo donde vive, o Pending si aún no existe). Un CR es lo que un ADR
+uno con ID `CR-XXX` (único en el estándar, correlativo a través de todos los requerimientos), la Etapa en que
+se valida (Local, CI/CD, Ambos o PR/Review), su Mecanismo (herramienta, o Manual si no es automatizable) y su
+Implementación (enlace al archivo donde vive, o Pending si aún no existe). Un CR es lo que un ADR
 referencia en `emits` mediante su referencia global `<slug-del-estándar>/CR-XXX` (p. ej.
-testing/CR-001). Su fitness function vive en el archivo de checks del ESTÁNDAR —
-scripts/arch/checks/<slug-del-estándar>.<ext> (p. ej. checks/testing.mjs en un repo Node), un archivo
+testing/CR-001). Si su mecanismo es una suite o herramienta dedicada (p. ej. clases ArchUnit), la
+verificación vive donde esa herramienta la espera y NO en scripts/arch/. Si es un script propio (no hay
+suite específica), su fitness function vive en el archivo de checks del ESTÁNDAR —
+scripts/arch/checks/<slug-del-estándar>.<ext> (p. ej. checks/testing.<ext>), un archivo
 por estándar escrito en el lenguaje del stack del repo — donde el chequeo del CR se localiza por su
 referencia CR-XXX en comentarios y líneas de salida. El runner scripts/arch/verify.<ext> los ejecuta
 todos, o solo el de un estándar pasando su slug como argumento.
@@ -92,6 +95,24 @@ Si un requerimiento necesita documentos de apoyo (guías, ejemplos, matrices), u
 ### Excepciones
 {{…}}
 
+## Estrategia de Línea Base (Legacy)
+<!--
+SECCIÓN OPCIONAL. Incluirla solo si el estándar se adopta en un repo con código existente que no lo cumple
+(si no hay código legacy, omitirla y poner `Todo` en la columna Alcance de todos los CR). Define el
+principio "Clean as You Code": el código nuevo o modificado cumple los criterios completos; el código
+legacy se congela (sin exigirle la barra completa) pero no puede empeorar. El mecanismo técnico concreto
+(archivo de exclusión, quality gate sobre código nuevo, baseline por módulo, métrica diferencial) se
+decide por herramienta y se enlaza en la columna Implementación de cada CR.
+-->
+
+Para el código existente antes de la vigencia de este estándar se aplica **Clean as You Code**:
+
+- **Código nuevo o modificado:** DEBE cumplir el 100% de los criterios de forma bloqueante.
+- **Código legacy:** su deuda actual se congela mediante archivos de exclusión o métricas diferenciales
+  ({{herramienta y archivo de baseline, p. ej. umbral por módulo, lista de exclusiones}}). NO se permite
+  degradar la línea base actual.
+- **Salida de la línea base:** {{criterio para retirar una exclusión o subir el umbral, p. ej. al tocar el módulo}}.
+
 ## Criterios de cumplimiento
 <!--
 Tabla ÚNICA para todo el estándar: reúne los criterios de cumplimiento de TODOS los requerimientos de
@@ -102,27 +123,44 @@ Columnas:
   - ID: `CR-XXX` (prefijo + 3 dígitos), único en el estándar, correlativo a través de todos los
     requerimientos. Su referencia global es `<estándar>/CR-XXX` (p. ej. testing/CR-001); es lo que el ADR
     de origen lista en `emits`.
+  - Requerimiento: `ID` (slug) del requerimiento al que pertenece el criterio.
   - Descripción: qué se mide (umbral, check, evidencia); si el criterio es normativo, usar palabra clave
     RFC 2119 en MAYÚSCULAS en el idioma de preferencia.
-  - Automatizable: yes = objetivo/automatizable como fitness function; no = criterio humano/evidencia externa.
+  - Etapa: dónde y cuándo se valida el criterio. Valores fijos (enum), los mismos en todo el repo:
+      · `Local` = en local/build, antes de subir cambios (lo corre el desarrollador o el agente,
+        p. ej. con el runner scripts/arch/verify.<ext>, linters, ArchUnit).
+      · `CI/CD` = en el pipeline, por ser más pesado o requerir entorno integrado (SonarQube, reporte
+        agregado de cobertura, pruebas de contrato, escaneo de contenedores).
+      · `Ambos` = corre en local para feedback rápido y se revalida en el pipeline como compuerta.
+      · `PR/Review` = regla semántica sin runner automatizado; la valida una persona o un LLM en la
+        revisión del pull request.
+  - Alcance: a qué código aplica el criterio. Enum fijo:
+      · `Todo` = a todo el repositorio. Si hay línea base, se tolera la deuda existente solo según lo
+        definido en `## Estrategia de Línea Base`; indicar el archivo de baseline en Implementación.
+      · `Código nuevo` = solo al código nuevo o modificado (p. ej. quality gate sobre New Code).
+      · `Legacy` = al código existente: criterio de no degradación (la métrica actual no puede empeorar).
+    Sin sección de línea base, todos los CR llevan `Todo`.
   - Enfoque: `bloqueante` = su incumplimiento hace fallar el gate (exit ≠ 0 del runner); `warning` =
     se reporta pero NO tumba el gate. Por defecto `bloqueante`. Se implementa DENTRO del chequeo del CR
     en el archivo de checks de su estándar, no en el nombre del archivo.
-  - Verificación: si la verificación ya existe, ENLACE markdown al archivo donde vive: el archivo de
+  - Mecanismo: el "con qué" se verifica: nombre de la herramienta (ArchUnit, JaCoCo, SonarQube, plugin de
+    Maven…), `Script propio` o `Manual`. Sustituye a la antigua columna Automatizable: `Manual` implica
+    que el criterio no es automatizable (su Etapa será `PR/Review`).
+  - Implementación: el "dónde está": si ya existe, ENLACE markdown al archivo donde vive: el archivo de
     checks de su estándar — scripts/arch/checks/<slug-del-estándar>.<ext>, p. ej.
-    [checks/testing.mjs](../../scripts/arch/checks/testing.mjs) en un repo Node (testing.py, testing.php…
-    en otro stack) desde docs/standards/<slug>.md (un ../
+    [checks/testing.<ext>](../../scripts/arch/checks/testing.<ext>) desde docs/standards/<slug>.md (un ../
     adicional en la forma de carpeta docs/standards/<slug>/README.md) —, donde el chequeo se identifica
-    por su referencia CR-XXX; o el archivo/URL de la evidencia externa registrada en el requerimiento
-    (archivo, job CI, etc.). Pending = aún no existe. Nunca yes/no a secas: el enlace hace la
-    verificación navegable desde la propia tabla.
+    por su referencia CR-XXX; o el archivo/URL de la evidencia externa (checklist de PR, prompt de
+    validación, job CI, etc.). Si es un check de CI/CD, puede enlazar la configuración de la herramienta
+    (p. ej. pom.xml). `Pending` = aún no existe; opcionalmente con la regla prevista entre paréntesis,
+    p. ej. `Pending (regla: methods().that().areAnnotatedWith(Test.class)…)`.
 -->
 
-| ID | Descripción | Automatizable | Enfoque | Verificación |
-|----|-------------|-------------|---------|----------------|
-| CR-{{001}} | Cobertura de pruebas unitarias **DEBE** ser ≥ {{80%}} | {{yes \| no}} | {{bloqueante \| warning}} | {{[checks/<slug-estándar>.<ext>](../../scripts/arch/checks/<slug-estándar>.<ext>) \| Pending}} |
-| CR-{{002}} | {{…otro criterio del mismo requerimiento, si aplica}} | {{yes \| no}} | {{bloqueante \| warning}} | {{[checks/<slug-estándar>.<ext>](../../scripts/arch/checks/<slug-estándar>.<ext>) \| Pending}} |
-| CR-{{003}} | Los flujos críticos definidos por producto **DEBEN** tener cobertura e2e con Playwright | {{yes \| no}} | {{bloqueante \| warning}} | {{[checks/<slug-estándar>.<ext>](../../scripts/arch/checks/<slug-estándar>.<ext>) \| Pending}} |
+| ID | Requerimiento | Descripción | Etapa | Alcance | Enfoque | Mecanismo | Implementación |
+|----|---------------|-------------|-------|---------|---------|-----------|----------------|
+| CR-{{001}} | {{unit-testing}} | Cobertura de pruebas unitarias **DEBE** ser ≥ {{80%}} | {{Local \| CI/CD \| Ambos \| PR/Review}} | {{Todo \| Código nuevo \| Legacy}} | {{bloqueante \| warning}} | {{herramienta \| Script propio \| Manual}} | {{[checks/<slug-estándar>.<ext>](../../scripts/arch/checks/<slug-estándar>.<ext>) \| Pending}} |
+| CR-{{002}} | {{unit-testing}} | {{…otro criterio, si aplica}} | {{Local \| CI/CD \| Ambos \| PR/Review}} | {{Todo \| Código nuevo \| Legacy}} | {{bloqueante \| warning}} | {{herramienta \| Script propio \| Manual}} | {{[checks/<slug-estándar>.<ext>](../../scripts/arch/checks/<slug-estándar>.<ext>) \| Pending}} |
+| CR-{{003}} | {{e2e-testing}} | Los flujos críticos definidos por producto **DEBEN** tener cobertura e2e con Playwright | {{Local \| CI/CD \| Ambos \| PR/Review}} | {{Todo \| Código nuevo \| Legacy}} | {{bloqueante \| warning}} | {{herramienta \| Script propio \| Manual}} | {{[checks/<slug-estándar>.<ext>](../../scripts/arch/checks/<slug-estándar>.<ext>) \| Pending}} |
 
 ## Referencias
 

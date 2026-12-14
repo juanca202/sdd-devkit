@@ -32,7 +32,7 @@ explícita del usuario.
      completa: eso es implementación, no alcance de un ADR ni de un estándar.
    - Mostrar los comandos ejecutados y los archivos tocados. No correr build ni despliegues por iniciativa
      propia; si la instalación requiere pasos con efectos amplios, avisar antes.
-5. **Si rechaza:** dejar constancia (p. ej. en `## Consecuencias` del ADR o en la columna `Verificación`
+5. **Si rechaza:** dejar constancia (p. ej. en `## Consecuencias` del ADR o en la columna `Implementación`
    del CR) de que la dependencia queda pendiente, para que sea visible en una futura auditoría.
 
 > En invocación en lote (desde `arch-discover`), agrupar: preguntar una vez por el conjunto de dependencias ausentes de todos los artefactos creados.

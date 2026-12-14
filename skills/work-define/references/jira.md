@@ -9,10 +9,11 @@ Este archivo contiene **solo el delta de `work-define`**. Se activa desde el mod
 (flujo [Sincronizar](flow.md#flujo-sincronizar-una-historia-desde-el-gestor-de-proyectos-sync) en `flow.md`), que crea la US local
 si no existe y la actualiza si ya existe.
 
-> **Rol de esta integración: bajar por defecto, subir solo con `push`.** Al redactar, `work-define` **no
-> crea ni modifica issues** en Jira. `sync` trae el issue al repositorio (Jira → repo); `sync … push`
-> sube la US local al issue (repo → Jira) únicamente cuando el usuario lo pide — ver «Dirección de la
-> sincronización» en la base común y [Subida (`push`)](#subida-push) abajo.
+> **Rol de esta integración: crear al redactar, bajar por defecto, subir solo con `push`.** Una historia
+> **nueva** se crea primero en Jira y toma su identificador (ver [Creación al redactar](#creación-al-redactar)).
+> A partir de ahí, `sync` trae el issue al repositorio (Jira → repo) y `sync … push` sube la US local
+> (repo → Jira) únicamente cuando el usuario lo pide — ver «Dirección de la sincronización» en la base común
+> y [Subida (`push`)](#subida-push) abajo. Editar la US local nunca modifica el issue por sí solo.
 
 > **Degradación sin MCP.** No se crea nada con secuencial local en silencio.
 > ```
@@ -145,6 +146,26 @@ se omite y se dice en el cierre.
   <changesPath>/user-stories/US-4821-pago-con-tarjeta/ · requerimiento RQ-4500 (Epic PAG-4500), Ready» y
   ofrece `/test-define` según `createMode`.
 
+## Creación al redactar
+
+Con la integración activa y el MCP disponible, **antes de escribir la carpeta local** de una historia nueva:
+
+1. **Crear el issue** en el `project` configurado, de tipo `Story` (o el tipo de historia del proyecto), con el mapeo de
+   [Subida (`push`)](#subida-push): título, Descripción (COMO/QUIERO/PARA) y Contexto, y Criterios de
+   aceptación con sus `AC-XXX`. No se fijan estado, iteración ni asignación: quedan los valores por defecto
+   del proyecto.
+2. **Enlazar al padre** si la historia deriva de un requerimiento que tiene `work_item` (una épica): es
+   *best-effort* — si el enlace falla, se informa y la historia se crea igual.
+3. **Usar su identificador como número de la US** — el número de la clave del issue, como define la base común (regla «La clave de Jira manda sobre el secuencial local» de la base común) —, comprobando antes
+   que no exista ya `US-<id>-*` en `<changesPath>/user-stories/` ni en `<archivedPath>/user-stories/`.
+4. **Registrar `work_item`** (`system`, `id`, `url`) en el frontmatter de la US y escribir la carpeta.
+
+- **Sin MCP:** avisar con el mensaje de la base común y continuar con **secuencial local**; la US queda sin
+  `work_item` y podrá subirse después con `sync … push`, conservando su número local.
+- **Si la creación falla** (permisos, tipo inexistente en el proceso): no escribir la US con un número
+  inventado; informar el error y preguntar si se continúa con secuencial local.
+- **Una historia, un issue.** Nunca crear un segundo para una US que ya tiene `work_item`.
+
 ## Subida (`push`)
 
 Solo con `sync … push` explícito. Leer el issue y la US local, presentar el **diff inverso** (lo que
@@ -167,7 +188,7 @@ traer los casos de prueba bajo la US recién creada y `/work-plan sync <clave-su
 
 ## Anti-patrones (propios de este delta)
 
-- Crear o modificar el issue en Jira sin `push` explícito; con `push`, ejecutar una transición, cambiar el tipo o el padre, o crear un segundo issue para una US que ya tiene `work_item`.
+- Modificar en Jira una US ya creada sin `push` explícito (la **creación** al redactar una historia nueva sí escribe: ver «Creación al redactar»); con `push`, ejecutar una transición, cambiar el tipo o el padre, o crear un segundo issue para una US que ya tiene `work_item`.
 - Sincronizar un `Epic` como si fuera una historia, o una `Task`/`Sub-task`/`Bug` como US sin que el usuario lo confirme.
 - Abrir una tanda de preguntas aparte para el RQ, o confirmar sus criterios por cuenta propia sin devolver las respuestas a `/requirement-refine`.
 - Redactar el `RQ-XXX` de la épica desde aquí en vez de delegarlo en `/requirement-refine`, o descargar una épica que ya tiene documento local.

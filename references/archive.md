@@ -1,6 +1,6 @@
 # Archivado de artefactos de especificación (compartida)
 
-Referencia transversal del plugin **SDD Devkit**. Es la **fuente única** de cómo se archiva un artefacto
+Referencia transversal del plugin. Es la **fuente única** de cómo se archiva un artefacto
 (`SRS-XXX` —PRD o SRS—, `RQ-XXX`, `US-XXX`, `WI-XXX`, `BUG-XXX`, `RS-XXX` suelto) y de las dos reglas que el resto del catálogo aplica sobre
 lo ya archivado. Los `SKILL.md` la enlazan; no repiten el procedimiento.
 
@@ -241,7 +241,7 @@ desarchivarlo primero». Desarchivar es mover la carpeta de vuelta a `<changesPa
 | **`coverage-verify`** | Su `criteria-coverage.md`, dentro de la carpeta del artefacto | Es un **derivado** del artefacto, no trabajo nuevo; revalidar la cobertura de algo archivado es una consulta. |
 | **`work-integrate`** | Solo la línea `Resolución:` de un `BUG-XXX` archivado, al integrar el `bug-fix` que lo cita (`Fixed (WI-YYY)`) | Es el cierre de trazabilidad del incidente, no trabajo nuevo. |
 | **`plugin-migrate`** | La **normalización estructural** (formato, frontmatter, enlaces, rutas) de artefactos archivados, dentro del plan que el usuario aprueba | Cambia la forma, no el contenido: lo archivado debe seguir siendo legible por el catálogo vigente. |
-| **`work-implement` en [modo corrección](../skills/work-implement/SKILL.md#modo-correccion-delegado-desde-quality-check)** | **Nada dentro de la carpeta.** Continúa el flujo en vez de parar; la nota de retrabajo va al informe de `quality-check`. | La corrección llega en el cierre, cuando el archivado puede haber ocurrido. |
+| **`work-implement` en [modo corrección](../skills/work-implement/references/correction-mode.md)** | **Nada dentro de la carpeta.** Continúa el flujo en vez de parar; la nota de retrabajo va al informe de `quality-check`. | La corrección llega en el cierre, cuando el archivado puede haber ocurrido. |
 
 > **Efecto sobre `coverage-verify`.** Su `SPEC_FINGERPRINT` incluye las rutas de la carpeta; el `git mv`
 > las cambia, así que el `criteria-coverage.md` previo se regenera **una vez** tras archivar. Coste conocido.

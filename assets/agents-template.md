@@ -1,7 +1,6 @@
 # Fuentes de contexto
 
-- @docs/adr/README.md — Índice de decisiones arquitectónicas <!-- omitir esta línea y la siguiente si este repositorio está clasificado "Solo specs" (siempre el caso del repositorio de especificaciones en modo multi-repo) — nunca recibe estos índices -->
-- @docs/standards/README.md — Índice de estándares de arquitectura
+<!-- Las líneas de los índices de arquitectura (`- @docs/adr/README.md — Índice de decisiones arquitectónicas` y `- @docs/standards/README.md — Índice de estándares de arquitectura`) no van en la plantilla: una fuente solo se lista si su archivo existe. Las añade arch-manage, encima de la línea de README, al crear cada índice. -->
 - @README.md — Acerca del proyecto
 
 # Reglas generales

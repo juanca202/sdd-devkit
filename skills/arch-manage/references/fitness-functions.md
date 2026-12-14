@@ -19,6 +19,14 @@ tabla en "Runner de validaciones"), hay
 y un **runner** único (`scripts/arch/verify.<ext>`) que ejecuta todos los estándares por defecto o solo
 uno pasado por argumento.
 
+> **`scripts/arch/` es solo para scripts propios.** Aloja únicamente las verificaciones con `Mecanismo:
+> Script propio`: las que se escriben a mano porque **no existe una suite o herramienta específica** de
+> pruebas de arquitectura que exprese la regla. Cuando el mecanismo es una suite o herramienta dedicada
+> —**clases de prueba** (p. ej. ArchUnit), configuración de una herramienta (dependency-cruiser,
+> import-linter…) o un test del framework del repo— la verificación **vive donde esa herramienta la
+> espera** (p. ej. `src/test/java/...`, o su archivo de configuración), **no se copia ni se envuelve en
+> `scripts/arch/`**, y su `Implementación` enlaza a ese archivo o clase. Se ejecuta con la tarea de su propia suite.
+
 > **`scripts/arch/` cuelga de la raíz de arquitectura (`<raíz-arq>`)**, igual que `docs/standards/`: si el
 > estándar vive en un submódulo, sus checks y su runner viven en el `scripts/arch/` de **ese** submódulo, se
 > versionan con él y se ejecutan desde su raíz. El lenguaje del runner es el del stack de esa raíz, que puede
@@ -63,7 +71,7 @@ Para **cada candidato**, y **antes de presentar la propuesta**, resolver dos cos
 determinista?
 
 - **No apto** (depende de criterio humano o evidencia externa, p. ej. "el código debe ser legible",
-  "TLS en producción"): `Automatizable: no`. Su "mecanismo" en la propuesta es la **verificación
+  "TLS en producción"): `Mecanismo: Manual`, `Etapa: PR/Review`. Su "mecanismo" en la propuesta es la **verificación
   manual** (revisión en PR, evidencia en un job de CI, documento…). Sigue apareciendo en la propuesta:
   el usuario también decide si ese criterio entra en el estándar.
 - **Apto**: continuar con (b).
@@ -120,26 +128,33 @@ su incumplimiento no debería frenar un merge (p. ej. umbrales en adopción prog
 
 Mostrar **todos** los candidatos en una tabla **simplificada**, antes de preguntar nada. La tabla se lee
 en el chat: su único propósito es que el usuario identifique y seleccione opciones, no documentar la
-implementación. Solo tres columnas (el ejemplo es de un repo Node; en otro stack la columna
-Verificación nombra las herramientas de ese stack — pytest-cov, JaCoCo, PHPUnit, ArchUnit…):
+implementación. Solo cuatro columnas (el ejemplo es de un repo Node; en otro stack la columna
+Mecanismo nombra las herramientas de ese stack — pytest-cov, JaCoCo, PHPUnit, ArchUnit…):
 
-| # | Criterio propuesto | Enfoque | Verificación |
-|---|--------------------|---------|--------------|
-| 1 | La cobertura de líneas **DEBE** ser ≥ 80% | bloqueante | Vitest *(ya instalado)* |
-| 2 | Las pruebas unitarias **DEBEN** implementarse con Vitest | bloqueante | dependency-cruiser *(requiere instalar)* |
-| 3 | Cada módulo público **DEBERÍA** tener su archivo de test junto al fuente | warning | Script propio *(no hay herramienta establecida)* |
-| 4 | Los tests **DEBEN** ser legibles y describir comportamiento, no implementación | — | Manual: revisión en pull request |
+| # | Criterio propuesto | Etapa | Enfoque | Mecanismo |
+|---|--------------------|-------|---------|-----------|
+| 1 | La cobertura de líneas **DEBE** ser ≥ 80% | CI/CD | bloqueante | Vitest *(ya instalado)* |
+| 2 | Las pruebas unitarias **DEBEN** implementarse con Vitest | Local | bloqueante | dependency-cruiser *(requiere instalar)* |
+| 3 | Cada módulo público **DEBERÍA** tener su archivo de test junto al fuente | Local | warning | Script propio *(no hay herramienta establecida)* |
+| 4 | Los tests **DEBEN** ser legibles y describir comportamiento, no implementación | PR/Review | — | Manual: revisión en pull request |
 
 Reglas de la tabla:
 
 - **Una fila por candidato**, redactada ya con RFC 2119 en el idioma del estándar — es el texto que
   acabará en la columna `Descripción` del CR.
-- **Sin columnas `Requerimiento` ni `Automatizable`.** El requerimiento es el mismo para toda la tanda (ya
-  quedó claro en la conversación) y la aptitud para automatizar se deduce de la columna
-  `Verificación`: si dice `Manual`, no es automatizable. La clasificación del paso 2a se sigue
+- **Sin columnas `Requerimiento`, `Implementación` ni `Automatizable`.** El requerimiento es el mismo para toda la tanda (ya
+  quedó claro en la conversación), la implementación aún no existe y la aptitud para automatizar se deduce de la columna
+  `Mecanismo`: si dice `Manual`, no es automatizable. La clasificación del paso 2a se sigue
   haciendo y se usa internamente para la ronda 2 de preguntas y para las filas del estándar, pero
   **no se muestra** en esta tabla.
-- La columna **Verificación** nombra **solo la herramienta** (o `Manual` / `Script propio`), con una
+- La columna **Etapa** usa el enum `Local` / `CI/CD` / `Ambos` / `PR/Review` (definición en
+  [`conventions.md`](conventions.md)). Proponer `Local` por defecto cuando el chequeo es rápido y local; `CI/CD`
+  cuando requiere un entorno integrado o es pesado.
+- **`Alcance` no se muestra** en esta tabla. Si el repo tiene código legacy que incumpliría el criterio
+  (el estándar tiene o necesita `## Estrategia de Línea Base`), preguntar aparte si el criterio aplica a
+  `Todo`, a `Código nuevo` o a `Legacy` (no degradar) y registrar la respuesta en la fila del CR. Si no hay
+  legacy, el valor es `Todo`.
+- La columna **Mecanismo** nombra **solo la herramienta** (o `Manual` / `Script propio`), con una
   nota entre paréntesis de si ya está instalada, hay que instalarla, o por qué es script propio.
   **Nada de comandos, rutas de archivos, configuración ni fragmentos de código**: todavía no existe
   nada de eso y mostrarlo satura la tabla. El detalle del mecanismo investigado en el paso 2b se
@@ -159,7 +174,7 @@ Con la herramienta de preguntas estructuradas, en **dos rondas**:
    opciones agregadas (`Todos`, `Solo los bloqueantes`, `Solo los que no requieren instalar nada`,
    `Elegir uno a uno`) y detallar solo si pide elegir uno a uno.
 2. **Para cuáles se crea la fitness function ahora.** Solo entre los criterios **seleccionados** en la
-   ronda 1 que sean `Automatizable: yes`. Otra pregunta `multiSelect`, con la misma regla de 4 opciones.
+   ronda 1 que sean automatizables (`Mecanismo` distinto de `Manual`). Otra pregunta `multiSelect`, con la misma regla de 4 opciones.
    Si en la ronda 1 se seleccionó un solo candidato automatizable, basta una pregunta sí/no.
 
 No crear, escribir ni instalar nada sin esta aprobación explícita.
@@ -175,11 +190,11 @@ No crear, escribir ni instalar nada sin esta aprobación explícita.
 - **Candidato no seleccionado** → no se escribe: no entra en la tabla del estándar y no deja rastro. Si
   el usuario lo descartó por desacuerdo de fondo (no por prioridad), vale la pena mencionarlo en
   `### Excepciones` del requerimiento.
-- **Seleccionado, no automatizable** → fila del CR con `Automatizable: no`; en `Verificación`, el
+- **Seleccionado, no automatizable** → fila del CR con `Etapa: PR/Review` y `Mecanismo: Manual`; en `Implementación`, el
   enlace al archivo o job de la evidencia externa registrada en el requerimiento si la hay, `Pending` si no
   la hay; explicar en el requerimiento cómo se verifica manualmente.
-- **Seleccionado y automatizable, sin fitness function ahora** → `Automatizable: yes`,
-  `Verificación: Pending`. `arch-audit` lo reportará como sugerencia.
+- **Seleccionado y automatizable, sin fitness function ahora** → `Etapa` y `Mecanismo` según la propuesta,
+  `Implementación: Pending`. `arch-audit` lo reportará como sugerencia.
 - **Seleccionado y con fitness function** → crear la fitness function (siguiente sección) y registrarla.
 
 Asignar los `CR-XXX` definitivos en este momento, correlativos dentro del estándar, solo a los
@@ -207,7 +222,7 @@ el comando ya están decididos (paso 2b de la propuesta) — aquí se instalan y
    pero resuelto en este paso — no repetir la pregunta en el paso 8 del flujo principal para esta
    misma herramienta). Si rechaza instalar pero quiere seguir, volver al paso 2b de la propuesta con
    la alternativa que proponga y **reproponerle el mecanismo**; si no hay ninguna viable sin instalar
-   nada, dejar el criterio con `Verificación: Pending`.
+   nada, dejar el criterio con `Implementación: Pending`.
 
 2. **Escribir el chequeo.** Si ya existe configuración de la herramienta en el repo, **añadir la
    nueva regla** ahí en vez de duplicar setup; si no, crear el archivo mínimo (test/script + config) en
@@ -240,7 +255,7 @@ el comando ya están decididos (paso 2b de la propuesta) — aquí se instalan y
    mismo patrón sobre su archivo de configuración equivalente. Si el umbral o la regla **no están
    declarados en ningún archivo** (viven solo como bandera en un comando de CI), el chequeo lee ese
    comando del manifiesto o del pipeline; si tampoco es legible de forma estática, el criterio queda
-   con `Verificación: Pending` y se le explica al usuario.
+   con `Implementación: Pending` y se le explica al usuario.
 
    Cuando varios CR auditan el mismo archivo de configuración, extraer la lectura a un helper
    reutilizable en `scripts/arch/lib/` (p. ej., en un repo Node, `lib/eslint-config.mjs` con
@@ -276,7 +291,11 @@ el comando ya están decididos (paso 2b de la propuesta) — aquí se instalan y
 3. **Confirmar con el usuario el comando acotado** para ejecutar el chequeo. No ejecutar build ni suites
    completas por iniciativa propia.
 
-4. **Registrar la fitness function en el archivo de checks de su estándar** —
+4. **Registrar la fitness function.** Según el mecanismo:
+   - **Suite o herramienta dedicada** (clases ArchUnit, configuración de dependency-cruiser, test del
+     framework…): el chequeo ya quedó en su ubicación natural (paso 2). **No** se crea ni se toca nada en
+     `scripts/arch/`; saltar al paso 5 enlazando ese archivo o clase.
+   - **Script propio** (no hay suite específica): registrarlo en el archivo de checks de su estándar —
    `scripts/arch/checks/<slug-estándar>.<ext>` (p. ej. `checks/testing.mjs` en un repo Node), **un
    archivo por estándar**, no por criterio:
    - **Si el archivo del estándar ya existe**: añadir dentro el chequeo de este CR — un bloque
@@ -291,13 +310,14 @@ el comando ya están decididos (paso 2b de la propuesta) — aquí se instalan y
      `warning` imprime `WARN` sin cambiar el código de salida.
    - Asegurar el runner (`scripts/arch/verify.<ext>`) si aún no existe — ver "Runner de validaciones".
 
-5. **Referenciar en la fila del CR:** poner `Automatizable: yes`, el `Enfoque` (`bloqueante`/`warning`) y,
-   en `Verificación`, el **enlace markdown al archivo de checks** donde quedó registrado el chequeo —
-   ruta relativa desde el documento del estándar, p. ej.
-   `[checks/testing.mjs](../../scripts/arch/checks/testing.mjs)` (repo Node; `testing.py`, `testing.php`…
-   en otro stack) desde `docs/standards/<slug>.md` (un `../` adicional en la forma de carpeta). El archivo sigue
-   viviendo en su ubicación por convención (`scripts/arch/checks/<slug-estándar>.<ext>`) y dentro el chequeo del CR se identifica por su
-   referencia `CR-XXX`. Así `arch-audit` lo descubre y lo ejecuta, y además queda incluido en el runner.
+5. **Referenciar en la fila del CR:** poner la `Etapa`, el `Enfoque` (`bloqueante`/`warning`), el `Mecanismo` (herramienta) y,
+   en `Implementación`, el **enlace markdown al archivo donde vive el chequeo**, con ruta relativa desde el documento del estándar:
+   - **Script propio:** el archivo de checks, p. ej.
+     `[checks/testing.mjs](../../scripts/arch/checks/testing.mjs)` (repo Node; `testing.py`, `testing.php`…
+     en otro stack) desde `docs/standards/<slug>.md` (un `../` adicional en la forma de carpeta). El archivo sigue
+     viviendo en su ubicación por convención (`scripts/arch/checks/<slug-estándar>.<ext>`) y dentro el chequeo del CR se identifica por su
+     referencia `CR-XXX`. Así `arch-audit` lo descubre y lo ejecuta, y además queda incluido en el runner.
+   - **Suite o herramienta dedicada:** la clase de prueba o el archivo de configuración donde está la regla (p. ej. `src/test/java/.../ArchitectureTest.java`), identificando el CR por su `CR-XXX` en un comentario o nombre de prueba. No pasa por el runner de `scripts/arch/`: se ejecuta con la tarea de su propia suite.
 
 > **En invocación en lote** (p. ej. desde `arch-discover`), acumular los candidatos de todos los
 > requerimientos del lote y presentar **una sola tabla de propuesta** al final —con una columna extra
@@ -313,7 +333,9 @@ Las fitness functions individuales tienden a quedar dispersas (una en `tests/arc
 ejecute todas. Por eso el proyecto mantiene **un punto de entrada único** — el runner
 `scripts/arch/verify.<ext>` — que ejecuta las validaciones de arquitectura registradas: **todas por
 defecto**, o **solo las de un estándar** pasando su slug como argumento. La fitness function individual
-puede seguir existiendo en su ubicación natural; el runner no la reemplaza, la **orquesta**.
+puede seguir existiendo en su ubicación natural; el runner no la reemplaza, la **orquesta**. El runner
+orquesta únicamente los **scripts propios** de `scripts/arch/checks/`; las suites y herramientas
+dedicadas (clases ArchUnit, etc.) se ejecutan con su propia tarea de pruebas y no se registran allí.
 
 **El runner y los checks se escriben en el lenguaje del stack del repositorio** — no en shell por
 defecto. Así el script es multiplataforma por naturaleza (el mismo archivo corre en macOS, Linux y
@@ -365,10 +387,9 @@ scripts/arch/
   (p. ej. `testing.mjs` en Node, `testing.py` en Python), un chequeo por cada CR automatizable.
   Contrato del check: imprime una línea de protocolo por criterio
   (`PASS|FAIL|WARN <slug-estándar>/CR-XXX — detalle`) y sale con código `0` si ningún CR bloqueante falló, `≠ 0` si alguno falló. La **trazabilidad al criterio** va en el propio
-  chequeo: su referencia `CR-XXX` en la línea de salida y un comentario junto al chequeo. Cada chequeo
-  invoca la herramienta real de la fitness function (dependency-cruiser, ArchUnit, import-linter,
-  NetArchTest, deptrac, runner del framework o un script propio — la del stack); si el chequeo real
-  vive en otra herramienta, el bloque solo la invoca, no duplica su lógica.
+  chequeo: su referencia `CR-XXX` en la línea de salida y un comentario junto al chequeo. Solo contiene
+  chequeos de **script propio** (sin suite específica de arquitectura) y los de auditoría de cableado de
+  configuración; una regla que ya expresa una suite dedicada (p. ej. clases ArchUnit) vive en esa suite, no aquí.
 
 Los archivos de referencia de esta convención están en `assets/arch-fitness/` (`verify.mjs`,
 `checks/example.mjs.template` y un `README.md` con el contrato) — son la **implementación de referencia
@@ -387,7 +408,8 @@ Al crear una fitness function seleccionada (sección anterior), registrarla:
    el mismo contrato; ahí colorear es opcional y se resuelve con el mecanismo de color propio de ese
    ecosistema (o se omite) — el contrato es el texto `PASS|FAIL|WARN`, no el color. Crear el directorio
    `scripts/arch/checks/` si falta. Si el runner ya existe, no tocarlo — descubre los checks solo.
-2. **Añadir el chequeo al archivo de su estándar.** Si `scripts/arch/checks/<slug-estándar>.<ext>` ya
+2. **Añadir el chequeo al archivo de su estándar** (solo si el mecanismo es `Script propio`; con una suite
+   o herramienta dedicada este paso y el runner no aplican). Si `scripts/arch/checks/<slug-estándar>.<ext>` ya
    existe, añadir dentro el bloque del CR (comentario de trazabilidad + `check('CR-XXX', …)` con el
    comando acotado confirmado). Si no, crearlo a partir de
    `assets/arch-fitness/checks/example.mjs.template` (o el equivalente del stack), renombrándolo al slug

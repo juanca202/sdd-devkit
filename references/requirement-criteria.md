@@ -1,6 +1,6 @@
 # Vocabulario de requerimientos y criterios: RFC 2119 y categorías (compartida)
 
-Referencia transversal del plugin **SDD Devkit**. Vocabulario único para **enunciar y clasificar**
+Referencia transversal del plugin. Vocabulario único para **enunciar y clasificar**
 cualquier requerimiento o criterio verificable del catálogo: `AC-XXX` de una historia (`work-define`),
 `FR-XXX` / `NFR-XXX` / `BR-XX` de un SRS (`requirement-refine`) y los requerimientos de un estándar que
 `quality-check` clasifica como bloqueantes o condicionales. Cada skill declara solo su delta (a qué

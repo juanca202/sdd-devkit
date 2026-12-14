@@ -48,7 +48,7 @@ if (langCode) {
 "
 ```
 
-> **De dónde sale la configuración.** `.sdd-devkit/settings.json` lo crea `arch-init` al inicializar el harness, con el idioma resuelto en su clave `language`. Si el proyecto todavía no lo tiene, se aplica el procedimiento de arriba sin él.
+> **De dónde sale la configuración.** `.sdd-devkit/settings.json` lo crea `arch-init` al inicializar el harness —o `harness-manage`, que además es quien lo modifica después—, con el idioma resuelto en su clave `language`. Si el proyecto todavía no lo tiene, se aplica el procedimiento de arriba sin él.
 
 > **Modo delegado.** Cuando el skill se ejecuta invocado por otro skill (subagente), se le debe indicar el idioma de preferencia del usuario ya resuelto. En este modo, el subagente debe omitir el proceso de inferencia y usar directamente la preferencia indicada.
 

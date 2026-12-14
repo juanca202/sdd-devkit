@@ -1,6 +1,6 @@
 # Resolución del límite de intentos y escalamiento al usuario
 
-Referencia transversal del plugin **SDD Devkit**. Gobierna qué pasa cuando un skill que **implementa
+Referencia transversal del plugin. Gobierna qué pasa cuando un skill que **implementa
 código o verifica pruebas** se queda atascado en el mismo problema: un test unitario que no pasa, una
 regla de arquitectura que sigue violada, un lint que no se deja arreglar, un build que no compila.
 

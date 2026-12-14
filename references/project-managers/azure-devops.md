@@ -1,6 +1,6 @@
 # Integración con Azure DevOps — base común (compartida)
 
-Referencia transversal del plugin **SDD Devkit**. Contiene todo lo que es **igual para cualquier skill**
+Referencia transversal del plugin. Contiene todo lo que es **igual para cualquier skill**
 que hable con Azure DevOps: activación, configuración, verificación del MCP, construcción de la URL,
 límites de formato y el contrato de sincronización.
 
@@ -13,7 +13,7 @@ qué tipo de work item crea, en qué jerarquía lo ancla y qué campos usa.
 | `test-define` | Crea `Test Case` dentro de la jerarquía Test Plan → Test Suite; con `sync` **lee** Test Cases existentes (por TC o por historia padre) para crearlos o actualizarlos localmente, sin escribir — [`skills/test-define/references/azure-devops.md`](../../skills/test-define/references/azure-devops.md) |
 | `work-research` | **Solo lee**: obtiene, enruta y propaga — [`skills/work-research/references/azure-devops.md`](../../skills/work-research/references/azure-devops.md) |
 | `requirement-refine` | **Solo baja**: con `sync #id` (o cuando `work-define sync` lo delega) descarga un `Epic` como `RQ-<id>` (instantánea de la épica en `references/`, `work_item` en el frontmatter); sin `push` — [`skills/requirement-refine/references/azure-devops.md`](../../skills/requirement-refine/references/azure-devops.md) |
-| `work-define` | Al redactar **no escribe** en ADO (secuencial local). Con `sync #id` **baja** una `User Story` / `PBI` como `US-<id>` local — la crea si falta, la actualiza si existe, y enlaza su épica como `requirement` (RQ descargado por `requirement-refine`); con `sync … push` **sube** la US local al work item — [`skills/work-define/references/azure-devops.md`](../../skills/work-define/references/azure-devops.md) |
+| `work-define` | Al redactar una historia **nueva** la **crea primero en ADO** y usa su identificador como número; una US ya creada no se modifica sin `push`. Con `sync #id` **baja** una `User Story` / `PBI` como `US-<id>` local — la crea si falta, la actualiza si existe, y enlaza su épica como `requirement` (RQ descargado por `requirement-refine`); con `sync … push` **sube** la US local al work item — [`skills/work-define/references/azure-devops.md`](../../skills/work-define/references/azure-devops.md) |
 
 ## Dirección de la sincronización (`sync` y `push`)
 
@@ -54,6 +54,12 @@ de plan deben contener nada específico de ADO**.
 
 ## Paso común — Verificar disponibilidad del MCP
 
+> **Conexión por API.** Si `project-management.md` resolvió `connection = api`, este paso es la operación
+> **Verificar** que el `AGENTS.md` del proyecto documenta, y todo lo que esta referencia y los deltas de cada
+> skill piden «vía MCP» se hace con las operaciones documentadas ahí — ver [`api.md`](api.md). Si `AGENTS.md`
+> no las documenta, no hay conexión. Lo demás (mapeo de campos, identificadores, límites,
+> degradación cuando la conexión no está disponible) se aplica igual.
+
 Comprobar si existe una herramienta MCP de Azure DevOps disponible en el cliente actual
 (p. ej. `mcp_azure-devops_*` o similar).
 
@@ -67,7 +73,7 @@ Comprobar si existe una herramienta MCP de Azure DevOps disponible en el cliente
   Para habilitar la sincronización, conecta el MCP de ADO desde el menú de herramientas.
   ```
 
-  - Los skills que **crean** artefactos (`work-plan`, `test-define`) continúan con **ID secuencial
+  - Los skills que **crean** artefactos (`work-define`, `work-plan`, `test-define`) continúan con **ID secuencial
     local** (ver [`../artifacts.md`](../artifacts.md#identificadores-y-numeración)).
   - Los skills que **leen** (`work-research`) piden al usuario que aporte el contenido manualmente.
 

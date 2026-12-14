@@ -74,7 +74,7 @@ if (verification) {
   console.log('No hay .sdd-devkit/settings.json con bloque \\'verification\\'. Aplicar el valor por defecto del catalogo:');
   console.log('- **enabled = true** y **confirmFix = always** para las tres puertas (quality-check, code-review, coverage-verify).');
   console.log('- **handoff = ask**.');
-  console.log('**No decidir estos valores por cuenta propia** ni ofrecer escribirlos: arch-init es quien crea el archivo.');
+  console.log('**No decidir estos valores por cuenta propia** ni ofrecer escribirlos: el archivo lo crea y lo modifica harness-manage (arch-init lo crea en el bootstrap).');
 }
 "
 ```

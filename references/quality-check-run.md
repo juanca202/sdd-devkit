@@ -1,6 +1,6 @@
 # Caché de corrida `quality-check-run.json` (compartida)
 
-Referencia transversal del plugin **SDD Devkit**. Es el **contrato entre el productor y los lectores**
+Referencia transversal del plugin. Es el **contrato entre el productor y los lectores**
 de `.sdd-devkit/quality-check-run.json`: el resultado persistido de los checks deterministas de una
 corrida de cierre, para no repetirlos cuando el código no cambió.
 

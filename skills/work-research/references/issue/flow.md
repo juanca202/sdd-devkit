@@ -132,6 +132,7 @@ Antes del Paso 1, resolver `implementation.scope` con
 |---------|---------------------|-----------|
 | `code` (o sin clave) | Los cuatro pasos completos: reproducción, causa raíz en el código, matriz de pruebas, ciclo rojo→verde | `work-plan` → `WI` de tipo `bug-fix` (con `origin` → `BUG-XXX` si el bug ya estaba registrado como incidente) |
 | `tests` | **Solo el Paso 0 y el Paso 1.1–1.3** (reporte normalizado y reproducción determinista contra el sistema desplegado). **No** se aísla causa raíz (el código no está aquí), **no** hay matriz de pruebas sobre el código ni ciclo rojo→verde: la prueba fiel al TC ya está en rojo y así se queda | `work-plan` → **incidente `BUG-XXX`** (tipo de plan *Incidente*, plantilla con forma de caso de prueba). La corrección se planifica en el repositorio de la aplicación citando ese incidente o el work item `Bug` del tracker. Si el incidente ya existe (`BUG-XXX` como entrada), el flujo no crea otro: actualiza su evidencia vía `work-plan` y termina |
+| `none` | Paso 0 y, solo si el código es accesible desde este proyecto, reproducción y causa raíz **como análisis**: sin matriz de pruebas sobre el código, sin ciclo rojo→verde y sin modificar nada | Ninguno: el **dossier** es el entregable. La corrección se planifica donde se implementa; aquí, si el hallazgo cambia la especificación, `work-define` o `requirement-refine` |
 
 En modo pruebas el dossier se reduce a **Problema**, **Reproducción** (pasos con lo observado y
 los comentarios para reproducirlo, evidencias del runner) y **Riesgos**; las secciones de causa

@@ -89,7 +89,7 @@ if (git) {
   console.log('- **commitConfirmation = always**: mostrar la division en varios commits y esperar confirmacion antes de ejecutar el lote. Un commit unico se ejecuta sin confirmar.');
   console.log('- **push = never**: no hacer push ni ofrecerlo.');
   console.log('- **integrationBranches sin declarar**: preguntar al usuario cual es la rama de integracion cuando un flujo la necesite, y pedir confirmacion antes de comitear sobre ella.');
-  console.log('**No decidir estos valores por cuenta propia** ni ofrecer escribirlos: arch-init es quien crea el archivo.');
+  console.log('**No decidir estos valores por cuenta propia** ni ofrecer escribirlos: el archivo lo crea y lo modifica harness-manage (arch-init lo crea en el bootstrap).');
 }
 "
 ```

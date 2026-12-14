@@ -1,6 +1,6 @@
 # Cómo preguntar al usuario (compartida)
 
-Referencia transversal del plugin **SDD Devkit**. Cada vez que un `SKILL.md` o cualquiera de sus
+Referencia transversal del plugin. Cada vez que un `SKILL.md` o cualquiera de sus
 `references/` diga **preguntar, pedir, confirmar, validar o sugerir** algo al usuario, se asume este
 mecanismo; no se repite en cada sección.
 
@@ -66,6 +66,16 @@ corre de principio a fin sin interacción. Por eso:
 Si una herramienta necesaria para responder no está disponible (el MCP del gestor de proyectos, el MCP
 de navegador en una migración), **pedir al usuario que aporte los insumos manualmente** en lugar de
 detener el flujo.
+
+## Skills que se ofrecen como siguiente paso
+
+Un skill solo se ofrece, sugiere o invoca como siguiente paso si **está disponible en la sesión** (figura
+entre los skills que el cliente expone) **y el modo del proyecto no lo excluye** (`implementation.scope`,
+ver [`implementation.md`](implementation.md)). Una instalación puede exponer solo una parte del catálogo:
+si el paso que el flujo sugeriría no está disponible, **esa opción se omite** —sin nombrarla ni proponer
+ejecutarla a mano— y el skill cierra con su resultado; si era la única, no hay pregunta de siguiente paso.
+Cuando lo que falta es un prerrequisito (la configuración del harness, la integración con el gestor), se
+dice qué falta y qué skill **disponible** lo resuelve (`harness-manage` para `settings.json` y `AGENTS.md`).
 
 ## Excepciones al ritmo declaradas del catálogo
 

@@ -1,6 +1,6 @@
 # Artefactos: rutas, identificadores y archivado (compartida)
 
-Referencia transversal del plugin **SDD Devkit**. Es la **fuente única** del layout del harness: dónde
+Referencia transversal del plugin. Es la **fuente única** del layout del harness: dónde
 vive cada artefacto y cada documento, cómo se numera y qué pasa cuando se archiva. Cada `SKILL.md` apunta aquí en lugar
 de repetir la tabla completa, y solo lista **las filas que él escribe o lee** cuando aporta algo
 específico (una salida propia, una excepción de ruta).
@@ -64,10 +64,10 @@ específico (una salida propia, una excepción de ruta).
 
 | Artefacto | Ruta | Skill propietario |
 |-----------|------|-------------------|
-| Configuración del plugin (incluye el idioma) | `.sdd-devkit/settings.json` | `arch-init` |
-| Instrucciones para agentes (reglas y memoria persistente del proyecto) | `AGENTS.md` | `arch-init` |
-| ADR | `<raíz-arq>/docs/adr/ADR-XXX-[slug].md` | `arch-manage` · índice `<raíz-arq>/docs/adr/README.md`: lo crea `arch-init`, lo mantiene `arch-manage` |
-| Estándar de dominio | `<raíz-arq>/docs/standards/[slug].md` (o `<raíz-arq>/docs/standards/[slug]/README.md`) | `arch-manage` · índice `<raíz-arq>/docs/standards/README.md`: lo crea `arch-init`, lo mantiene `arch-manage` |
+| Configuración del plugin (incluye el idioma) | `.sdd-devkit/settings.json` | `harness-manage` (dueño) · `arch-init` lo crea en el bootstrap — contrato en [`harness.md`](harness.md) |
+| Instrucciones para agentes (reglas y memoria persistente del proyecto) | `AGENTS.md` | `harness-manage` (dueño del de la raíz principal) · `arch-init` lo crea en el bootstrap, y los de los submódulos |
+| ADR | `<raíz-arq>/docs/adr/ADR-XXX-[slug].md` | `arch-manage` · índice `<raíz-arq>/docs/adr/README.md`: lo crea y lo mantiene `arch-manage` (puede no existir hasta el primer ADR) |
+| Estándar de dominio | `<raíz-arq>/docs/standards/[slug].md` (o `<raíz-arq>/docs/standards/[slug]/README.md`) | `arch-manage` · índice `<raíz-arq>/docs/standards/README.md`: lo crea y lo mantiene `arch-manage` (puede no existir hasta el primer estándar) |
 | Fitness functions | `<raíz-arq>/scripts/arch/verify.<ext>` + `<raíz-arq>/scripts/arch/checks/[slug-estándar].<ext>` | `arch-manage` |
 | Definition of Done | `docs/policies/definition-of-done.md` | **Ninguno — lo escribe y lo mantiene el equipo.** Los skills lo leen; ningún skill del plugin lo genera ni ofrece generarlo. |
 | Documento de producto (PRD) | `docs/specs/changes/requirements/PRD-XXX-[nombre-corto]/README.md` | `requirement-refine` (el insumo original queda en `references/`; `test-define` añade `test-cases/`). Al promoverse pasa a `SRS-XXX-…` con el mismo número |
@@ -143,8 +143,9 @@ runner de fitness functions, versionados junto a su código.
   primer nivel; un nivel más por cada carpeta intermedia). Ese enlace **no navega en GitHub** —cruza el
   límite entre dos repositorios—, así que el nombre de la raíz es lo que hace legible la referencia.
 
-> **Excepción: `arch-init`.** Al bootstrapear el harness puede crear los índices de **varias** raíces en
-> una sola corrida (los que el usuario elija). Si el proyecto es multi-repo, esas raíces pueden no existir
+> **Excepción: `arch-init`.** Al bootstrapear una solución multi-repo decide con el usuario qué raíces
+> reciben índices y **delega su creación en `arch-manage`** (`init-indexes`), que los crea para **varias**
+> raíces en una sola corrida. Si el proyecto es multi-repo, esas raíces pueden no existir
 > todavía: `arch-init` también puede crear el propio repositorio de especificaciones (la raíz principal) y
 > los submódulos que originan el resto de raíces, no solo detectar los ya existentes — ver
 > `skills/arch-init/references/multi-repo.md`. El resto de skills de arquitectura —`arch-manage`,

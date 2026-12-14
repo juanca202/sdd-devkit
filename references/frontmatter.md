@@ -1,6 +1,6 @@
 # Frontmatter de los artefactos — base común
 
-Referencia transversal del plugin **SDD Devkit**. Fija cómo se declara la **cabecera** de todo artefacto
+Referencia transversal del plugin. Fija cómo se declara la **cabecera** de todo artefacto
 documental del harness (historias, tareas, work items, incidentes, casos de prueba, requerimientos,
 investigaciones, wireframes, partes de progreso): un bloque **YAML frontmatter** al inicio del archivo, con
 **claves y valores enumerados en inglés**. Es lo que leen los demás skills; sustituye a la antigua cabecera
@@ -54,7 +54,7 @@ visible (`**Estado:**`, `**Fecha de creación:**`, …) y a la marca oculta `<!-
 > `status: Done`: el estado del tracker solo orienta entre `Draft` y `Ready`, y el cierre del trabajo se registra en
 > `progress.md` o archivando el artefacto.
 
-Las claves propias de cada tipo (`invest`, `dor`, `kind`, `test_type`, `perspective`, `priority`,
+Las claves propias de cada tipo (`invest`, `dor`, `kind`, `test_type`, `perspective`, `technique`, `related_criteria`, `plan`, `suites`, `priority`,
 `severity`, `reproducibility`, `timebox`, `resolution`…) y sus valores admitidos están en la **plantilla**
 de cada artefacto, que es la fuente normativa; esta referencia solo fija el mecanismo.
 

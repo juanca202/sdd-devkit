@@ -60,6 +60,7 @@ Referencia del skill `coverage-verify`. Casos de uso y errores a evitar.
 - **Normalizar o renombrar el identificador de un criterio** (p. ej. escribir `AC-001` donde el artefacto dice `1.1`): rompe el vínculo con los TCs que produjo `test-define`.
 - **Bloquear porque el artefacto no sigue las convenciones del plugin** (formato del identificador, ubicación, campo `status` del **artefacto**). El único requerimiento es que los criterios tengan identificador. El `status` del **TC** sí se lee: filtra la cobertura (ver «Estados de cobertura»).
 - Ignorar la carpeta `test-cases/` del artefacto y su índice, reconstruyendo el mapeo solo por heurística de nombres de test.
+- **Contar `related_criteria` como cobertura**: dar un criterio por `COVERED` o `PARTIAL` porque un TC de escenario lo lista en `related_criteria`, o porque un test E2E pasa por él sin comprobarlo. Tampoco cuentan los charters de `exploratory-charters.md`.
 - Mapear la suite `coverage` a un criterio: es cobertura de líneas, no funcional.
 - **Colapsar en una sola fila un TC que declara varios tipos de prueba** (p. ej. `Unit, E2E`): esconde el tipo no automatizado tras el que sí existe. Una fila por tipo declarado.
 - **Omitir las filas `UNCOVERED`** de la matriz porque «no aportan»: son precisamente el hueco que el reporte existe para hacer visible.

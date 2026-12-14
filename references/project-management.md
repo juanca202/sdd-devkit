@@ -55,6 +55,18 @@ if (!pm || pm.enabled !== true) {
     console.log('- testManagement = ' + (pm.testManagement || 'zephyr') + '  (herramienta de casos de prueba; ' + (pm.testManagement ? 'declarada' : 'por defecto, la clave no esta declarada') + '). test-define lee su modulo en skills/test-define/references/test-managers/.');
   }
 
+  if (pm.connection === 'api') {
+    let documented = false;
+    try { documented = /<!--\s*sdd-devkit:pm-api\s*-->/.test(fs.readFileSync(path.join(path.dirname(path.dirname(settingsPath)), 'AGENTS.md'), 'utf8')); } catch (e) {}
+    if (documented) {
+      console.log('- connection = api -> la conexion es por **API**, no por MCP, con la implementacion propia del proyecto. AGENTS.md la documenta (marcador sdd-devkit:pm-api): **ahora DEBES leer project-managers/api.md** (relativa a references/) y ejecutar las operaciones exactamente como AGENTS.md las describe, empezando por Verificar. NO usar herramientas MCP del gestor ni escribir llamadas HTTP o scripts propios. Una operacion que AGENTS.md no documente no esta disponible: esa parte se degrada y se avisa.');
+    } else {
+      console.log('- connection = api -> **SIN CONEXION**: la conexion declarada es por API, pero AGENTS.md no documenta como usarla (falta la regla con el marcador sdd-devkit:pm-api; ver project-managers/api.md). El plugin no trae implementacion de la API: la aporta y la documenta el proyecto. Avisar al usuario y degradar como con una conexion no disponible (ID secuencial local al crear; pedir el contenido pegado al leer). NO usar el MCP en su lugar ni escribir llamadas HTTP o scripts para suplirla.');
+    }
+  } else {
+    console.log('- connection = mcp' + (pm.connection ? '' : ' (por defecto: la clave no esta declarada)') + ' -> la conexion es por el MCP del proveedor. No usar el script de API.');
+  }
+
   if (providerRef) {
     console.log('');
     console.log('**Ahora DEBES leer la referencia del proveedor: ' + providerRef + '** (relativa a references/), y seguir unicamente sus pasos.');
@@ -67,11 +79,22 @@ if (!pm || pm.enabled !== true) {
 "
 ```
 
-> **De dónde sale la configuración.** El bloque `projectManagement` de `.sdd-devkit/settings.json` lo
-> crea `arch-init` al inicializar el harness, desactivado (`"enabled": false`). Activarlo es una
-> decisión del equipo: se edita el archivo a mano. **Ningún skill lo escribe ni ofrece escribirlo**, y
-> ninguno pregunta por `host`, `workspace` o `project` si el archivo no existe — con la integración
-> desactivada, la numeración local es el comportamiento correcto, no una degradación.
+> **De dónde sale la configuración.** El bloque `projectManagement` de `.sdd-devkit/settings.json` nace
+> desactivado (`"enabled": false`). Activarlo es una decisión del equipo y lo hace **`harness-manage`**
+> (`/harness-manage connect <URL>`, ver [`harness.md`](harness.md)); `arch-init` puede hacerlo además en su
+> cierre para un proyecto de pruebas. **Ningún otro skill lo escribe**, y ninguno pregunta por `host`,
+> `workspace` o `project` si el archivo no existe — con la integración desactivada, la numeración local es
+> el comportamiento correcto, no una degradación.
+>
+> **Si el usuario pide usar un proyecto de Azure DevOps o Jira** (da su URL, o pide traer o crear work
+> items) **y la integración está desactivada**, el skill no sigue como si estuviera activa ni escribe el
+> bloque: hace *handoff* a `harness-manage connect <URL>`, que comprueba el MCP y el acceso al proyecto
+> **antes** de activar la integración, y continúa cuando vuelve configurada. Si el MCP no está, la
+> integración no se activa y el skill sigue con numeración local, diciéndolo.
+
+> **La conexión es explícita.** `connection` vale `mcp` (por defecto, también sin la clave) o `api`
+> ([`project-managers/api.md`](project-managers/api.md)). Se usa la declarada; si no funciona, se avisa y se
+> degrada, sin pasar a la otra por cuenta propia.
 
 > **`enabled: true` no garantiza que el MCP esté conectado.** Es una declaración de intención del
 > repositorio; la disponibilidad de la herramienta MCP se verifica aparte, en la referencia del

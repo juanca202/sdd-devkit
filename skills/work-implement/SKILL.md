@@ -31,7 +31,7 @@ Cada vez que este skill o sus referencias digan *preguntar*, *pedir*, *confirmar
 
 ---
 
-> **Rutas de las referencias compartidas.** `${PLUGIN_ROOT}` es la **raíz del plugin instalado** (la carpeta que contiene `skills/`, `agents/` y `references/`), y toda referencia compartida de este skill se escribe como `${PLUGIN_ROOT}/references/<archivo>.md`. Para resolverla: la raíz es la **carpeta desde la que se cargó este archivo**, dos niveles arriba (`<raíz>/skills/<nombre>/SKILL.md`) — el cliente anuncia esa ubicación al invocar el skill (p. ej. «Base directory for this skill: …»). Si esa ubicación no está disponible, localizar la instalación buscando el manifiesto del plugin: `PLUGIN_ROOT="$(dirname "$(grep -rl '\"name\": *\"sdd-devkit\"' "$HOME/.claude/plugins" --include=plugin.json 2>/dev/null | head -1)")"`. En ambos casos, **verificar antes de usarla** que `$PLUGIN_ROOT/references/language.md` existe. El destino de cada enlace markdown (`../../references/…`) existe solo para navegar el repositorio en GitHub o en un editor: **no** resolverlo desde el directorio de trabajo. **Nunca buscar `references/` en el proyecto**: un `<proyecto>/references/language.md` que no existe no es un archivo que falte, es una ruta mal resuelta — corregir la raíz y volver a leer, sin preguntar al usuario ni saltarse la lectura.
+> **Rutas de las referencias compartidas.** `${PLUGIN_ROOT}` es la **raíz del plugin instalado** (la carpeta que contiene `skills/`, `agents/` y `references/`): dos niveles por encima de este archivo, en la ubicación que el cliente anuncia al cargarlo («Base directory for this skill: …»). Si no la anuncia, localizarla con `PLUGIN_ROOT="$(dirname "$(grep -rl '\"name\": *\"sdd-devkit\"' "$HOME/.claude/plugins" --include=plugin.json 2>/dev/null | head -1)")"` y comprobar que `$PLUGIN_ROOT/references/language.md` existe. Las referencias compartidas se leen **desde ahí, nunca desde el proyecto**: el destino relativo de cada enlace (`../../references/…`) solo sirve para navegar el repositorio, y un `references/` que «no existe» en el proyecto es una ruta mal resuelta, no un archivo que falte.
 
 ## Resolución de idioma
 
@@ -87,16 +87,16 @@ La senal que distingue los tipos es **el artefacto que el usuario referencia** (
 > **Artefacto archivado.** El usuario puede haber archivado la carpeta del trabajo bajo `<archivedPath>/user-stories/` o `<archivedPath>/work-items/` con el modificador `archive` de `work-define`/`work-plan`. Si el artefacto referenciado no aparece en su ruta activa, **buscarlo ahi antes de darlo por inexistente** — y **nunca** crear la carpeta en la ruta activa por no haberla encontrado: este skill hace «leer o crear» el `progress.md`, asi que el descuido produciria una carpeta fantasma con un identificador ya usado. Ver [`${PLUGIN_ROOT}/references/archive.md`](../../references/archive.md#contrato-para-el-resto-del-catálogo). Que se haga con el hallazgo depende del modo:
 >
 > - **En los cuatro tipos de implementacion** (US/TK, WI, TC, FT): **parar y avisar**. Implementar trabajo nuevo sobre un artefacto ya cerrado exige desarchivarlo primero —mover su carpeta de vuelta—, y eso lo decide el usuario.
-> - **En [modo correccion](#modo-correccion-delegado-desde-quality-check)**: un artefacto archivado es **esperable**, no un error — la correccion llega justo en la fase de cierre, cuando el archivado ya se commiteo. Continuar con la correccion, pero **sin escribir dentro de la carpeta archivada**: la nota de retrabajo va en el informe de `quality-check`, no en el `progress.md` archivado.
+> - **En [modo correccion](references/correction-mode.md)**: un artefacto archivado es **esperable**, no un error — la correccion llega justo en la fase de cierre, cuando el archivado ya se commiteo. Continuar con la correccion, pero **sin escribir dentro de la carpeta archivada**: la nota de retrabajo va en el informe de `quality-check`, no en el `progress.md` archivado.
 >
 > Ver [`${PLUGIN_ROOT}/references/archive.md`](../../references/archive.md#contrato-para-el-resto-del-catálogo).
 
-> **Modo correccion (entrada delegada desde [`quality-check`](../quality-check/SKILL.md#corrección-de-fallos)).** Ademas de los cuatro tipos, este skill acepta una **correccion puntual delegada** por `quality-check` cuando un check falla en el cierre y el usuario autoriza el arreglo. No es un tipo nuevo: es un modo acotado sobre el **artefacto que ya se implemento en esta rama** — `US-XXX`, `WI-XXX`, una automatizacion de pruebas (`FT-XXX` / `TC-XXX` en rama `test/`), o un artefacto externo al plugin. Ver [Modo correccion](#modo-correccion-delegado-desde-quality-check).
+> **Modo correccion (entrada delegada desde [`quality-check`](../quality-check/SKILL.md#corrección-de-fallos)).** Ademas de los cuatro tipos, este skill acepta una **correccion puntual delegada** por `quality-check` cuando un check falla en el cierre y el usuario autoriza el arreglo. No es un tipo nuevo: es un modo acotado sobre el **artefacto que ya se implemento en esta rama** — `US-XXX`, `WI-XXX`, una automatizacion de pruebas (`FT-XXX` / `TC-XXX` en rama `test/`), o un artefacto externo al plugin. Ver [Modo correccion](references/correction-mode.md).
 
 Reglas de seleccion:
 
 - **Identificar el artefacto -> leer su referencia -> seguir unicamente su flujo.**
-- **Con `scope: tests`** (politica de implementacion) solo se admiten los tipos **Caso de prueba** y **Feature**: un `TK-XXX`/`WI-XXX` referenciado en un repositorio solo de pruebas => **parar** e indicar que ese trabajo se implementa en el repositorio de la aplicacion, no aqui.
+- **Con `scope: tests`** (politica de implementacion) solo se admiten los tipos **Caso de prueba** y **Feature**: un `TK-XXX`/`WI-XXX` referenciado en un repositorio solo de pruebas => **parar** e indicar que ese trabajo se implementa en el repositorio de la aplicacion, no aqui. En una solucion multi-repo el modo es **por repositorio** (`implementation.repositories`): la restriccion aplica a las unidades cuyo repositorio es el de pruebas; un `TK-XXX`/`WI-XXX` de un repositorio de codigo de la misma solucion se implementa con normalidad.
 - Si la referencia del usuario es ambigua (p. ej. un numero sin prefijo, o no esta claro si hay historia asociada), **preguntar al usuario** antes de continuar; no asumir el tipo ni inventar artefactos.
 - Solo se implementa trabajo en **`status: Ready`** (la US/TK, el WI, el TC o el FT). Si esta en `Draft`, parar y devolver a la fase que lo produce (`work-plan` / `work-define` para US/TK/WI, `test-define` para un TC, el flujo «Analizar legado» de `work-research` para un FT).
 - **Codigo de produccion vs. pruebas.** Los tipos `TK-XXX` y `WI-XXX` implementan funcionalidad nueva con sus tests. Los tipos `TC-XXX` y `FT-XXX` **entregan pruebas**: el comportamiento ya existe, asi que las pruebas confirman lo documentado.
@@ -111,7 +111,7 @@ Verificar estas condiciones antes de implementar, sea cual sea el tipo. Si algun
 > **Con worktrees, el orden es: primero «Cambios sin commitear al iniciar» sobre el arbol principal (segun `uncommittedChanges`), y solo despues se crea el worktree del artefacto**, sobre el que se aplican el resto de verificaciones — ver
 > [Arbol principal intocable cuando se usan worktrees](#arbol-principal-intocable-cuando-se-usan-worktrees-transversal). En particular, «Rama correcta» **no** autoriza un `git checkout` en el arbol principal cuando `workTree` resolvio `always` (o `ask` con respuesta afirmativa, o modo paralelo): la rama del artefacto se crea y se usa desde su worktree.
 >
-> **Excepcion — modo correccion.** En la correccion delegada desde `quality-check` (ver [Modo correccion](#modo-correccion-delegado-desde-quality-check)) **no aplican** ni «Working tree limpio» ni «Artefacto en `Ready`»: el cierre corre sobre la rama consolidada, con el artefacto ya implementado y posiblemente con cambios sin commitear. El resto de condiciones (rama del artefacto, solo trabajo de la rama actual) siguen vigentes.
+> **Excepcion — modo correccion.** En la correccion delegada desde `quality-check` (ver [Modo correccion](references/correction-mode.md)) **no aplican** ni «Working tree limpio» ni «Artefacto en `Ready`»: el cierre corre sobre la rama consolidada, con el artefacto ya implementado y posiblemente con cambios sin commitear. El resto de condiciones (rama del artefacto, solo trabajo de la rama actual) siguen vigentes.
 
 - **No iniciar en la rama de otro trabajo (primera verificacion):** obtener la rama actual con `git branch --show-current`. Si ya tiene un prefijo de implementacion (`feature/`, `fix/`, `chore/`, `refactor/`, `test/`) y **no** corresponde al artefacto que se va a implementar, **parar** e indicar al usuario que no se puede iniciar la implementacion desde la rama de otro trabajo; debe situarse en la rama base acordada (p. ej. `develop`/`main`) para que el skill cree o cambie a la rama del artefacto. **Con worktrees esta verificacion no aplica al arbol principal:** la rama en la que este el usuario es irrelevante, porque el skill no va a cambiarla; solo se comprueba que el worktree del artefacto quede en su rama. **Excepcion - reanudar:** si la rama actual es precisamente la del artefacto pedido, continuar normalmente.
 - **Cambios sin commitear al iniciar:** `git status --porcelain` **al iniciar la sesion de implementacion** (o al reanudarla). Si hay salida, resolver segun `implementation.uncommittedChanges` (ver [`${PLUGIN_ROOT}/references/implementation.md`](../../references/implementation.md)): `commit` los comitea (invocando `git-commit`) y continua; `stash` los guarda con `git stash` y continua, avisando donde quedaron; `ask` (por defecto) para e informa al usuario, sin continuar hasta que lo resuelva. No aplica durante la pausa de confirmacion entre unidades: los cambios de la unidad recien terminada quedan sin commitear ahi a proposito (ver *Ritmo obligatorio*), hasta que el usuario confirma avanzar.
@@ -334,78 +334,7 @@ La hace **el orquestador, una unidad a la vez** (nunca merges concurrentes), a m
 
 ## Modo correccion (delegado desde quality-check)
 
-[`quality-check`](../quality-check/SKILL.md#corrección-de-fallos) corre la bateria completa en el cierre (`work-integrate` / `pr-create`). Cuando un check
-falla —tipado, linter, build o **pruebas**— y el usuario **autoriza** la correccion, `quality-check`
-**delega en este skill** la escritura del arreglo, porque es el skill que escribe codigo. La delegacion
-ocurre si la rama corresponde a un **artefacto de trabajo identificable** — `US-XXX`, `WI-XXX`, una
-**automatizacion de pruebas** (`FT-XXX` / `TC-XXX` sobre rama `test/`), **o un artefacto externo al
-plugin** (ticket de un tracker, spec suelto, documento de otra herramienta) —; solo cuando no hay
-artefacto de ningun tipo, `quality-check` corrige por su cuenta y este skill no interviene.
-
-**Que llega en la delegacion:** el artefacto en curso (`US-XXX` / `WI-XXX` / `FT-XXX` / `TC-XXX`, o la
-**ruta o referencia** del artefacto externo), el check que fallo, el comando exacto, la salida de error
-relevante y los archivos implicados.
-
-> **Artefacto externo al plugin.** El modo correccion **no exige** que el trabajo este especificado con
-> los artefactos de este plugin. Si lo que llega es la ruta de un spec, un ID de tracker o solo la
-> descripcion del trabajo, se corrige igual: leer lo que exista como referencia de comportamiento y
-> aplicar el mismo alcance minimo. **No inventar la carpeta `docs/specs/` ni un `progress.md`** para poder
-> anotar el retrabajo: si no hay `progress.md`, la nota de la correccion **se devuelve en la respuesta** a
-> `quality-check`, que la recoge en su informe. Todo lo demas del modo es identico.
-
-> **Correccion sobre una rama `test/`.** La rama `test/` la crea este mismo skill (Paso 1 de
-> [`references/test-cases.md`](references/test-cases.md)) y siempre cuelga de un artefacto padre con su
-> `progress.md`: no es una rama suelta. Si lo que falla es una **prueba** que este skill escribio, aplica
-> el criterio de los tipos `TC-XXX` / `FT-XXX`: **no se asume que el error esta en la prueba**. Puede ser
-> una discrepancia real entre el `TC-XXX` y el codigo — parar, presentar la evidencia al usuario y decidir
-> con el si se corrige produccion, si se corrige la prueba, o si vuelve a `test-define`. **Nunca relajar
-> una asercion para forzar el verde.** Si la decision es escalar a `test-define`, la correccion no se
-> aplica: devolver el control a `quality-check` informando el motivo (ver [Cuando la correccion no se aplica](#cuando-la-correccion-no-se-aplica)).
-
-**Como se ejecuta — es un modo acotado, no una implementacion normal:**
-
-- **El estado `Ready` no aplica.** El artefacto ya se implemento; en el cierre suele estar en `Done`. La
-  regla «solo se implementa trabajo en `status: Ready`» rige para **iniciar** la implementacion de un
-  artefacto, no para corregir uno ya implementado. No devolver la delegacion a `work-plan` por esto.
-- **El working tree puede estar sucio.** El cierre corre sobre la rama consolidada y `quality-check`
-  tolera cambios sin commitear. No exigir arbol limpio para arrancar la correccion.
-- **Sin ritmo por unidad ni confirmacion intermedia:** la correccion es una sola intervencion acotada. No
-  se abren unidades nuevas ni se pausa entre archivos.
-- **Alcance minimo:** solo lo necesario para que el check pase. Si el arreglo crece hasta ser un
-  desarrollo (funcionalidad nueva, cambio de diseño, refactor amplio), **parar y escalar** a `work-plan`
-  como `WI-XXX` en vez de seguir dentro de la correccion.
-- **Vale igual para un test en rojo que para un error de compilacion:** en ambos casos hay que escribir o
-  ajustar codigo. Si el test falla porque el test esta mal (no el codigo), corregir el test; si falla
-  porque el comportamiento no es el esperado, corregir el codigo — y decirlo explicitamente al reportar.
-- **Registro en `progress.md`:** anotar la correccion como **nota** de la unidad afectada (o del artefacto,
-  si no se puede atribuir a una unidad), indicando el check que fallo y que fue retrabajo de cierre. **No**
-  se inventan estados: los validos siguen siendo `Pending`, `In Progress`, `Done`, y una unidad ya en
-  `Done` permanece en `Done`. **Si el artefacto es externo y no hay `progress.md`**, no crearlo: devolver
-  esa misma nota en la respuesta a `quality-check`. **Si el artefacto esta archivado** (su carpeta vive bajo
-  `<archivedPath>/`), tampoco escribir dentro: mismo trato — la nota va en la respuesta a
-  `quality-check`, que la recoge en su informe.
-- **Sin commit automatico ni handoff:** al terminar, devolver el control a `quality-check`, que verifica el
-  arreglo re-ejecutando el check, recalcula el fingerprint y reinicia su corrida. Este skill no re-ejecuta
-  la bateria completa ni decide si el cierre continua.
-
-### Cuando la correccion no se aplica
-
-La delegacion puede terminar **sin arreglo**, y eso es un desenlace valido — no un fallo del modo. Ocurre
-cuando el arreglo **excede el alcance acotado** (crece hasta ser un desarrollo => escalar a `work-plan`
-como `WI-XXX`), cuando el fallo revela una **discrepancia entre el `TC-XXX` y el codigo** que el usuario
-decide resolver en la especificacion (=> escalar a `test-define`), cuando el fallo es **preexistente** y
-ajeno al trabajo de la rama, o cuando se **agota el limite de intentos** de
-[`${PLUGIN_ROOT}/references/escalation.md`](../../references/escalation.md) sobre ese mismo fallo (=> escalar al usuario).
-
-En esos casos, **no seguir intentando ni improvisar un arreglo parcial**. Devolver el control a
-`quality-check` con un resultado explicito de **correccion no aplicada**, indicando: el check que seguia
-fallando, **el motivo** (fuera de alcance / discrepancia de especificacion / preexistente / limite de
-intentos agotado) y **a que skill se escalo** — en el caso del limite agotado, el **parte de bloqueo**
-completo en lugar del skill destino. `quality-check` no debe reintentar la delegacion sobre ese mismo fallo: le corresponde
-reportarlo al usuario en su informe y emitir el veredicto que aplique (`REJECTED`), dejando el cierre
-bloqueado hasta que el escalado se resuelva. Anotar tambien la decision como **nota** en `progress.md` —
-salvo que el artefacto sea externo o este archivado, en cuyo caso la nota viaja en la respuesta a
-`quality-check` y no se escribe dentro de `<archivedPath>/`.
+Entrada distinta de las cuatro habituales: `quality-check` delega aqui la correccion de los fallos de sus verificaciones. Tiene su propio alcance, sus limites y su parte de cierre: leer [`references/correction-mode.md`](references/correction-mode.md) **solo** cuando la invocacion llega asi.
 
 ---
 
@@ -418,7 +347,7 @@ Todo paso a otra fase del ciclo se realiza **invocando el skill correspondiente*
 - **Si el artefacto necesita replanificarse** (TK/WI fuera de alcance, ambiguedad tecnica, criterios faltantes): escalar a **`/work-plan`** (o **`/work-define`** si el conflicto es funcional de la US); no reescribir la especificacion aqui.
 - **Si un `TC-XXX` es ambiguo o erroneo, o un `AC-XXX` se quedo sin test cases:** escalar a **`/test-define`**; este skill no crea ni edita casos de prueba.
 - **Para validar la cobertura** de los criterios de aceptacion tras automatizar las pruebas (tipos `TC-XXX` / `FT-XXX`): **invocar `/coverage-verify`**. Este skill no genera la matriz de trazabilidad.
-- **`quality-check` es el unico origen entrante:** ademas de los handoffs salientes de arriba, este skill **recibe** correcciones delegadas desde [`quality-check`](../quality-check/SKILL.md#corrección-de-fallos) en el cierre (ver [Modo correccion](#modo-correccion-delegado-desde-quality-check)). Es la unica entrada que no viene de una especificacion recien planificada.
+- **`quality-check` es el unico origen entrante:** ademas de los handoffs salientes de arriba, este skill **recibe** correcciones delegadas desde [`quality-check`](../quality-check/SKILL.md#corrección-de-fallos) en el cierre (ver [Modo correccion](references/correction-mode.md)). Es la unica entrada que no viene de una especificacion recien planificada.
 
 Las opciones de cierre se resuelven segun `implementation.handoff` (ver [`${PLUGIN_ROOT}/references/implementation.md`](../../references/implementation.md)): con `ask` (comportamiento por defecto), se ofrecen con la herramienta de preguntas estructuradas (ver el Paso 4 de cada referencia) y se espera la eleccion del usuario; con `always`, se invoca directo el primer handoff saliente que aplique, sin presentar el menu. En ambos casos, cada opcion hace handoff **invocando** el skill dueño de esa fase.
 
@@ -441,6 +370,7 @@ Solo resultados y lo que el usuario debe saber o decidir. No incluir razonamient
 | `references/user-story-tasks.md` | Tipo = tarea de historia de usuario (`US-XXX` / `TK-XXX`). Ubicaciones, filtros, cola, ciclo TK-a-TK (con TDD), flujo "TK sin US", cierre, ejemplos y anti-patrones. |
 | `references/work-items.md` | Tipo = tarea de mantenimiento (`WI-XXX`). Documento unico combinado, validacion por criterios de aceptacion, ciclo por WI completo, cierre, ejemplos y anti-patrones. |
 | `references/test-cases.md` | Tipo = caso de prueba (`TC-XXX`) o feature (`FT-XXX`). Automatizacion de las pruebas documentadas por `test-define`: ubicaciones por artefacto padre, rama `test/`, matriz AC=>TC, traduccion del TC a codigo de prueba, que hacer ante una prueba en rojo, cierre con `coverage-verify`, ejemplos y anti-patrones. |
+| `references/correction-mode.md` | La invocacion llega delegada desde `quality-check` (modo correccion). Alcance, limites y parte de cierre de esa entrada. |
 | `references/worktrees.md` | La ejecucion usa worktrees (`workTree: always`, `ask` afirmativo o modo paralelo). Regla completa del arbol principal intocable: niveles de worktree, donde corre cada operacion, reanudar, `bug-fix`/`security-update`, limpieza. |
 | `references/scoped-tests.md` | Antes de ejecutar cualquier prueba, lint, typecheck o build durante la implementacion: como acotar la orden al archivo/caso (Red/Green) o al paquete afectado (cierre de unidad), filtros por runner, y por que nunca la bateria completa. |
 | `assets/progress-template.md` | Plantilla de `progress.md`. Adaptar encabezado y unidades al tipo. |

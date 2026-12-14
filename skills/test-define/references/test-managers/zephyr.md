@@ -31,12 +31,16 @@ a issues), no por vínculos de Jira. Consecuencias:
 - **Entrada de `sync`:** una clave `PAG-T2210` es un caso de Zephyr; una clave `PAG-1500` es un issue de
   Jira (el padre). No confundir las dos numeraciones.
 
-Ciclos, planes y ejecuciones de prueba **no se crean ni se modifican** desde este skill.
+Planes y ciclos de prueba **sí se gestionan** para organizar los casos, igual que el Test Plan y las Test Suites de Azure DevOps (ver «Resolver dónde se crea»). Los **resultados** de ejecución no se tocan nunca.
 
 ## Resolver dónde se crea (antes de crear el TC)
 
-La carpeta cumple el papel de agrupar los casos de una historia. No se crea si ya existe una con el
-nombre correcto — **reutilizar siempre la existente**.
+Qué plan y qué suites le tocan a cada caso lo decide
+[`../plans-and-suites.md`](../plans-and-suites.md); el comportamiento es el mismo que en Azure DevOps, con
+los objetos de Zephyr: el **plan** es un **Test Plan** de Zephyr, cada **suite** es un **ciclo de prueba**
+enlazado a ese plan, y el caso se añade a **cada** ciclo resuelto. La **carpeta** sigue siendo el lugar
+donde se guarda el caso (uno solo), con el título de su artefacto padre. Nada se crea si ya existe algo
+con ese nombre — **reutilizar siempre lo existente**.
 
 1. **Proyecto** — el `project` resuelto en `project-management.md` (su clave de Jira es también la de
    Zephyr). Si Zephyr no está habilitado en ese proyecto, informar y continuar con numeración local.
@@ -45,6 +49,17 @@ nombre correcto — **reutilizar siempre la existente**.
    `RQ-XXX`). Buscarla en el proyecto; si no existe, crearla en la raíz de casos de prueba.
 3. **Issue del padre** — si el artefacto padre tiene `work_item` de Jira, obtener ese issue con el MCP de
    Jira: el enlace de trazabilidad se crea con su **identificador interno**, no con la clave.
+4. **Listar lo que hay**: los Test Plans del proyecto y los ciclos de prueba del plan candidato. Es el
+   insumo de la resolución de `plans-and-suites.md`.
+5. **Plan** — el resuelto para el caso. Buscarlo por nombre; se **crea** solo si el usuario lo nombró y no
+   existe, o si el proyecto no tiene ninguno: el inicial lleva el nombre del **proyecto**.
+6. **Ciclos (suites)** — cada suite resuelta es un ciclo de prueba **enlazado al plan**. Buscar cada uno por
+   nombre; se **crea** (y se enlaza al plan) solo el que el usuario nombró y no existe, o el inicial cuando
+   el plan no tiene ninguno: lleva el título completo del artefacto padre.
+
+> **Si la conexión no expone planes o ciclos** (o la edición de Zephyr no los tiene), se degrada solo ese
+> concepto, como en cualquier herramienta: cada suite va como **etiqueta** del caso y el plan queda en el
+> TC local. Avisar una vez, diciendo qué no se pudo reflejar.
 
 ## Crear el caso
 
@@ -53,8 +68,9 @@ Antes de generar cada archivo local `TC-XXX-[slug].md`, crear el caso vía MCP e
 | Campo de Zephyr | Valor |
 |-----------------|-------|
 | **Nombre** | El título GWT del TC (`Dado…, Cuando…, Entonces…`). Si supera 255 caracteres, abreviar conservando el sentido del escenario; el título completo permanece en el encabezado del archivo local. |
-| **Carpeta** | La resuelta arriba. **Obligatoria.** |
-| **Objetivo** | El resto del documento, con los mismos encabezados que el `.md`: Perspectiva, Tipo de prueba, Criterio de aceptación, Artefacto padre, Datos de prueba, Resultado esperado final, Observaciones. |
+| **Carpeta** | La resuelta arriba (la del artefacto padre). **Obligatoria.** |
+| **Ciclos (suites)** | Tras crear el caso, añadirlo a **cada** ciclo resuelto. En Zephyr eso se representa con una ejecución del caso en el ciclo: crearla **sin resultado** (pendiente de ejecutar), una por ciclo. **Al menos uno es obligatorio.** Registrar en el TC local `plan` y `suites` con esos nombres. |
+| **Objetivo** | El resto del documento, con los mismos encabezados que el `.md`: Perspectiva, Técnica, Tipo de prueba, Criterio de aceptación, Criterios relacionados (si el TC los declara), Artefacto padre, Datos de prueba, Resultado esperado final, Observaciones. |
 | **Precondición** | La sección **Precondiciones**. |
 | **Pasos** (guion paso a paso) | Un paso por cada fila de la tabla **Pasos de ejecución**: descripción = actor + acción; datos de prueba = los que use ese paso; resultado esperado = el de la fila. En modo de reemplazo, nunca añadiendo a pasos previos. |
 | **Prioridad** | `High` / `Normal` / `Low` para Alta / Media / Baja, **si** el proyecto conserva las prioridades por defecto; si las cambió, consultar las del proyecto y, sin equivalente claro, dejar la de por defecto y decirlo. |
@@ -99,6 +115,7 @@ parar y sugerir `/work-define sync <clave>` (o `/requirement-refine sync <clave>
 | Etiquetas, nombre, objetivo | `Tipo de prueba` y `Perspectiva` | Solo si lo dicen de forma explícita (etiquetas `api`, `e2e`, `content`/`contenido`, `style`/`estilo`, `manual`, `happy`, `error`, `limite`/`boundary`, o los encabezados del objetivo). Si no, se preguntan en la tanda única del flujo; con `createDetailsMode: never`, `Draft` con laguna. Que Zephyr marque el caso como automatizado **no** fija el tipo. |
 | Objetivo, nombre o etiquetas que citen un identificador de criterio (`AC-003`, `CA-2`, `1.1`) | `Criterio de aceptación` (`criterion`) | Solo si el identificador **existe verbatim** en la sección de criterios del padre local; si no existe o no se cita, se pregunta en la tanda única (o queda `—` y `Draft`). |
 | Enlace de trazabilidad / carpeta | `Artefacto padre` (`parent`) | El padre local resuelto arriba. |
+| Ciclos de prueba que contienen el caso, y el Test Plan al que están enlazados | `suites` y `plan` | El nombre de **todos** los ciclos donde está y el de su plan, tal cual. Si pertenecen a más de un plan, preguntar cuál es el suyo y anotar los demás en Observaciones. Sin planes ni ciclos, las etiquetas que el usuario confirme como suites. |
 | Comentarios, adjuntos, enlaces web | **Observaciones** | Citar como fuente; no copiar como especificación. |
 
 ### Actualizar — qué compara
@@ -114,12 +131,13 @@ intactos; `Obsolete` en vez de borrar). Si cambia el resultado esperado de un TC
   disponible, en vez de degradar a numeración local.
 - Crear el caso suelto, sin carpeta, o crear una carpeta nueva cuando ya existe una con el título del padre.
 - Nombrar la carpeta con un texto distinto al título de la US/WI/FT/RQ padre.
+- Dejar las suites como etiquetas, o el plan solo en local, cuando Zephyr tiene planes y ciclos y la conexión los expone; crear un plan o un ciclo que el usuario no nombró cuando ya existen otros; o duplicar el caso para que aparezca en dos ciclos.
 - Omitir el enlace de trazabilidad al issue del padre cuando este tiene `work_item`, o intentar crearlo
   como vínculo de Jira.
 - Usar el número del caso como si fuera el de un issue (o al revés), o guardar `work_item.system: Jira`
   en un TC de Zephyr.
 - Añadir pasos a los existentes al subir, en vez de reemplazarlos; resumir, reordenar o fusionar pasos.
-- Crear o modificar ciclos, planes o ejecuciones de prueba.
+- Registrar un resultado de ejecución (pasado, fallido, bloqueado) al añadir un caso a un ciclo, o modificar ciclos, planes o ejecuciones que este skill no resolvió para el caso.
 - Escribir en Zephyr desde `sync` sin `push`; con `push`, cambiar estado, carpeta o enlaces, o crear un
   segundo caso para un TC que ya tiene `work_item`.
 - Trazar un TC a un criterio que no cita explícitamente, o inventar perspectiva/tipo para dejarlo `Ready`.

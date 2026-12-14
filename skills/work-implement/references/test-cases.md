@@ -44,7 +44,7 @@ El `TC-XXX` siempre vive en la carpeta `test-cases/` de un **artefacto padre**. 
 
 > **Si la carpeta del padre no esta en la ruta activa, buscarla bajo `<archivedPath>/`** antes de darla por inexistente: el usuario puede haberla archivado con el modificador `archive` de `work-define`/`work-plan`. Un padre archivado significa que ese trabajo **ya se cerro**: parar y avisar en vez de escribir dentro, y **nunca** recrear la carpeta en la ruta activa — dejaria dos artefactos con el mismo identificador y la numeracion de los `TC-XXX` reiniciaria en `001`.
 >
-> **Excepcion — modo correccion.** En la correccion delegada desde `quality-check` (ver [modo correccion](../SKILL.md#modo-correccion-delegado-desde-quality-check)) un padre archivado es **esperable**, no un error: ahi se continua, pero sin escribir nada dentro de la carpeta archivada — la nota de retrabajo va en el informe de `quality-check`. Importa especialmente en este flujo, porque `quality-check` senala la rama `test/` como el caso donde delegar es **mas** importante, y ahi el padre archivado es lo habitual.
+> **Excepcion — modo correccion.** En la correccion delegada desde `quality-check` (ver [modo correccion](correction-mode.md)) un padre archivado es **esperable**, no un error: ahi se continua, pero sin escribir nada dentro de la carpeta archivada — la nota de retrabajo va en el informe de `quality-check`. Importa especialmente en este flujo, porque `quality-check` senala la rama `test/` como el caso donde delegar es **mas** importante, y ahi el padre archivado es lo habitual.
 >
 > Aparte de eso, el unico skill que escribe dentro de un artefacto archivado es `coverage-verify`, y solo su `criteria-coverage.md`. Ver [`${PLUGIN_ROOT}/references/archive.md`](../../../references/archive.md#contrato-para-el-resto-del-catálogo).
 
@@ -69,7 +69,7 @@ El `TC-XXX` siempre vive en la carpeta `test-cases/` de un **artefacto padre**. 
 
 ## Modo pruebas (`implementation.scope: tests`)
 
-Aplica **solo** cuando la politica de implementacion (`${PLUGIN_ROOT}/references/implementation.md`) resolvio `scope = tests`: el repositorio es un **proyecto de pruebas** contra un sistema ya desplegado cuyo codigo fuente **no** esta aqui (caja negra: API, UI, visual). Con `scope = code` (por defecto, o clave ausente sin que la deteccion de respaldo confirme lo contrario) **nada de esta seccion aplica** y el flujo es el descrito en el resto del documento, sin cambios.
+Aplica **solo** cuando la politica de implementacion (`${PLUGIN_ROOT}/references/implementation.md`) resolvio `scope = tests`: el repositorio es un **proyecto de pruebas** contra un sistema ya desplegado cuyo codigo fuente **no** esta aqui (caja negra: API, UI, visual). Con `scope = code` (por defecto, o clave ausente sin que la deteccion de respaldo confirme lo contrario) **nada de esta seccion aplica** y el flujo es el descrito en el resto del documento, sin cambios. En una solucion multi-repo, `scope = tests` puede venir de `implementation.repositories.<repo>` (repositorio de pruebas dentro de una solucion `code`): este modo aplica igual al escribir en ese repositorio, con una diferencia — el codigo del sistema SI esta en la solucion, asi que el hallazgo de una prueba en rojo, tras registrarse como incidente `BUG-XXX`, continua en un `WI` `bug-fix` sobre el repositorio de codigo (nunca corrigiendolo desde esta unidad ni relajando la prueba).
 
 El origen de los criterios y de los TC **no cambia**: las US/WI/FT y sus `test-cases/` viven donde siempre (mono o multirepo, con o sin tracker), los produce `test-define`, y este skill los consume igual. Lo que cambia son estas reglas, que **sustituyen** a las equivalentes del flujo normal:
 
@@ -143,7 +143,7 @@ Ademas de la validacion de repositorio transversal (`SKILL.md`):
 
   A diferencia de los tipos `TK`/`WI`, aqui **no existe la opcion «continuar sin test cases»**: sin TC no hay unidad que implementar.
 
-- **Indice de test cases:** leer `test-cases/README.md` (columnas `TC · Perspectiva · Tipo de prueba · Estado · Prioridad · Criterio de aceptacion`). Es la fuente para construir el alcance. Si el indice no existe pero hay archivos `TC-XXX-*.md`, leer los propios test cases.
+- **Indice de test cases:** leer `test-cases/README.md` (columnas `TC · Perspectiva · Tecnica · Tipo de prueba · Estado · Prioridad · Criterio de aceptacion · Plan · Suites`; un indice anterior puede no traer `Tecnica`, `Plan` ni `Suites`, y las dos ultimas son solo organizacion). Es la fuente para construir el alcance. Si el indice no existe pero hay archivos `TC-XXX-*.md`, leer los propios test cases.
 - **Estado de cada TC:** tomarlo de la columna `status` del indice; solo abrir el `TC-XXX-*.md` si el indice no la trae (formato anterior a esa convencion). Solo se automatizan los TC en `status: Ready`. Los `Draft` se excluyen (devolver a `test-define`); los `Obsolete` se excluyen sin mas.
 - **`test_type` del TC** (clave de su frontmatter): un TC con `test_type: [Manual]` **no es automatizable por diseno** — se excluye del alcance y se registra en `Cobertura de test cases` del `progress.md`. Para el resto, el campo (`Unit`, `Integration`, `API Test`, `Content Test`, `Style Test`, `E2E`, o una combinacion) determina **que nivel de prueba escribir**.
 - **AC sin TC:** si algun `AC-XXX` del padre no tiene ningun `TC-XXX` que lo cubra, **avisar al usuario** antes de continuar y ofrecer handoff a `test-define` para completar la cobertura, o continuar dejando constancia del hueco en `progress.md`. Este skill **no inventa** casos de prueba que `test-define` no documento.
@@ -183,7 +183,7 @@ Ademas de la validacion de repositorio transversal (`SKILL.md`):
 
 Por cada `TC-XXX` automatizable de la unidad, en el orden del indice:
 
-1. **Leer el TC completo:** Perspectiva, Tipo de prueba, Criterio de aceptacion, Precondiciones, Datos de prueba, Pasos de ejecucion, Resultado esperado final y Observaciones.
+1. **Leer el TC completo:** Perspectiva, Tecnica, Tipo de prueba, Criterio de aceptacion, Precondiciones, Datos de prueba, Pasos de ejecucion, Resultado esperado final y Observaciones.
 2. **Elegir el nivel de prueba** segun el campo `Tipo de prueba`. Si se decide escribir un nivel distinto al que sugiere el TC (p. ej. cubrir con integracion un TC pensado como unit), **registrarlo en `Cobertura de test cases`** del `progress.md` — no editar el TC.
 3. **Escribir la prueba como traduccion fiel del TC**, alineada a las convenciones de los tests vecinos:
    - `Precondiciones` + `Datos de prueba` => *arrange* (fixtures, factories, mocks del stack real).

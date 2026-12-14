@@ -42,11 +42,13 @@ const settingsPath = (() => {
 
 let specification = null;
 let scope = 'code';
+let testRepos = [];
 if (fs.existsSync(settingsPath)) {
   try {
     const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
     if (settings && settings.specification) specification = settings.specification;
-    if (settings && settings.implementation && settings.implementation.scope === 'tests') scope = 'tests';
+    if (settings && settings.implementation && (settings.implementation.scope === 'tests' || settings.implementation.scope === 'none')) scope = settings.implementation.scope;
+    if (settings && settings.implementation && settings.implementation.repositories) { const r = settings.implementation.repositories; testRepos = Object.keys(r).filter(function (n) { return r[n] && r[n].scope === 'tests'; }); }
   } catch (e) {}
 }
 
@@ -81,13 +83,18 @@ if (specification) {
   console.log('No hay .sdd-devkit/settings.json con bloque \\'specification\\'. Aplicar el valor por defecto del catalogo:');
   console.log('- **testCases.createMode = ask**: preguntar si se definen los casos de prueba al cerrar la planificacion, tanto en work-define como en work-plan.');
   console.log('- **testCases.createDetailsMode = ask**: test-define hace su entrevista de clarificacion antes de generar los TC.');
-  console.log('**No decidir este valor por cuenta propia** ni ofrecer escribirlo: arch-init es quien crea el archivo.');
+  console.log('**No decidir este valor por cuenta propia** ni ofrecer escribirlo: el archivo lo crea y lo modifica harness-manage (arch-init lo crea en el bootstrap).');
 }
 console.log('');
 if (scope === 'tests') {
   console.log('- implementation.scope = tests -> test-define: este repositorio solo contiene pruebas contra un sistema desplegado cuyo codigo NO esta aqui. Tipo de prueba permitido: Manual, o una combinacion de API Test / Content Test / Style Test / E2E. Unit e Integration NO existen en este repo (son pruebas de desarrollo, viven junto al codigo): no asignarlos, no ofrecerlos y no preguntar por ellos. Un criterio que solo se podria verificar desde dentro del codigo se cubre por su efecto observable (API/E2E) o queda Manual con la razon en Observaciones.');
+} else if (scope === 'none') {
+  console.log('- implementation.scope = none -> proyecto solo de planificacion. IGNORAR en este modo toda mencion a /work-plan y /work-implement de las lineas anteriores: work-define NO crea TK-XXX ni ofrece /work-plan (su handoff es /test-define segun createMode, y design-define si la historia toca UI); test-define tiene disponibles los seis tipos de prueba (Unit, Integration, API Test, Content Test, Style Test, E2E) y al terminar NO sugiere work-implement ni coverage-verify: cierra con los TC en Ready.');
 } else {
   console.log('- implementation.scope = code -> test-define: los seis tipos de prueba (Unit, Integration, API Test, Content Test, Style Test, E2E) estan disponibles.');
+}
+if (testRepos.length && scope === 'code') {
+  console.log('- implementation.repositories -> la solucion tiene repositorio(s) de pruebas: ' + testRepos.join(' , ') + '. test-define sigue ofreciendo los seis tipos; al automatizar, Unit e Integration se escriben en el repositorio de codigo de la historia y API Test / Content Test / Style Test / E2E en el repositorio de pruebas. work-define y work-plan planifican con normalidad, pero ninguna TK ni WI lleva como repository el repositorio de pruebas.');
 }
 "
 ```

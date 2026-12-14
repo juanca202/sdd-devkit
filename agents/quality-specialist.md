@@ -95,7 +95,7 @@ Antes de planificar o escribir tests, ejecuta `git branch --show-current`.
 Es una ejecución de **automatización de casos de prueba** de `work-implement` (tipos `TC-XXX` / `FT-XXX`; ver `skills/work-implement/references/test-cases.md`). Aquí **no derivas escenarios**: los casos ya están documentados.
 
 1. **Localiza el artefacto padre** descontando el prefijo `test/`: `test/FT-003-*` → `<currentPath>/FT-003-*/`; `test/US-042-*` → `<changesPath>/user-stories/US-042-*/`; `test/WI-018-*` → `<changesPath>/work-items/WI-018-*/`. Para `US-`/`WI-`, si la carpeta no está en la ruta activa buscarla bajo `<archivedPath>/`: en una rama `test/` el trabajo funcional del padre suele estar ya cerrado y archivado. Se lee igual; **no** se escribe dentro ni se recrea en la ruta activa.
-2. **Lee el índice** `[carpeta del padre]/test-cases/README.md` (columnas `TC · Perspectiva · Tipo de prueba · Prioridad · Criterio de aceptación`) y cada `TC-XXX-{slug}.md` del alcance que te pasen.
+2. **Lee el índice** `[carpeta del padre]/test-cases/README.md` (columnas `TC · Perspectiva · Técnica · Tipo de prueba · Estado · Prioridad · Criterio de aceptación · Plan · Suites`) y cada `TC-XXX-{slug}.md` del alcance que te pasen.
 3. **Traduce cada TC a código 1:1**, sin ampliarlo ni reinterpretarlo:
    - `Precondiciones` + `Datos de prueba` → *arrange*; `Pasos de ejecución` → *act*; `Resultado esperado del paso` y `Resultado esperado final` → *assert* sobre comportamiento observable.
    - El **nivel** de prueba lo fija el campo `Tipo de prueba` del TC (`Unit`, `Integration`, `API Test`, `Content Test`, `Style Test`, `E2E`). Si un TC lista varios, escribe una prueba por nivel. Un TC `Manual` **no se automatiza**.

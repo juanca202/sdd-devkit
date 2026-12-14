@@ -148,7 +148,7 @@ partiría la celda).
 ### Sugeridas
 
 <!--
-Por cada criterio apto que NO tiene fitness function (Verificación: Pending), sugerir crearla. Si todos los
+Por cada criterio apto que NO tiene fitness function (Implementación: Pending), sugerir crearla. Si todos los
 criterios aptos ya tienen una, escribir "Ninguna: todos los criterios aptos ya están cubiertos.".
 -->
 

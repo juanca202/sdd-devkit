@@ -102,7 +102,7 @@ donde `<host>` y `<project>` son los valores resueltos en `project-management.md
 Cuando el MCP está disponible, el work item **se crea primero en ADO** y su `id` numérico (campo `id` de
 la respuesta) sustituye al secuencial calculado de los archivos locales:
 
-- Formato del nombre: `<PREFIJO>-<ado_id>-[slug].md` — **sin padding de ceros**.
+- Formato del nombre: `<PREFIJO>-<ado_id>-[slug].md` — con **mínimo tres dígitos**: si el `id` tiene menos, se completa con ceros a la izquierda (`7` → `US-007-…`, `45` → `US-045-…`); con tres o más queda igual (`3456` → `US-3456-…`). El relleno es solo del identificador local: `work_item.id` guarda el `id` real (`7`), y para localizar un documento ya sincronizado se busca por él además de por el nombre.
   Ejemplo: `id: 1847` → `TK-1847-modelo-dominio.md`, `RQ-1847-pagos-digitales/`, `WI-1847-upgrade-spring-boot.md`,
   `BUG-1847-alta-cliente-acepta-email-invalido/`, `TC-1847-login-credenciales-validas-happy.md`.
 - **El check de ID disponible se hace igualmente:** verificar que no exista ya

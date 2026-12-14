@@ -25,7 +25,7 @@ específico (una salida propia, una excepción de ruta).
 > su clave y se resuelven del mismo modo.
 > En documentos antiguos aparece la forma equivalente `{slug}` / `{nombre}`; significan lo mismo.
 > `XXX` es un secuencial de **tres dígitos** (`001`, `002`, …). **Excepción:** cuando el artefacto se crea
-> en un tracker externo, `XXX` es el `id` que asigna ese sistema, **sin padding de ceros** — ver
+> en un tracker externo, `XXX` es el `id` que asigna ese sistema **completado con ceros a la izquierda hasta tres dígitos** (`1` → `001`, `45` → `045`; con tres o más dígitos queda igual: `3456`). El relleno es solo del identificador local (carpeta, archivo, `id`, título); `work_item.id` guarda el identificador real del tracker — ver
 > [`project-managers/azure-devops.md`](project-managers/azure-devops.md) o [`project-managers/jira.md`](project-managers/jira.md) (en Jira, la parte numérica de la clave).
 
 > **Resolución de la raíz.** Las rutas de esta tabla son **relativas a una raíz**, no al directorio desde

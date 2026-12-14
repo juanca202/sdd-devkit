@@ -35,7 +35,7 @@ integración.
 ### Qué es igual en todos los módulos
 
 - **Número local:** `TC-<n>-[slug].md`, donde `<n>` es la parte numérica del identificador que asigna la
-  herramienta, sin padding; el identificador completo va en `work_item.id`.
+  herramienta, con mínimo tres dígitos (`7` → `TC-007`); el identificador completo va en `work_item.id`.
 - **Ancla obligatoria con la historia:** el caso queda enlazado al issue de su artefacto padre cuando
   este tiene `work_item`. Es lo que permite reencontrar los TC de una historia.
 - **Contrato de reconstrucción íntegra** de la base común: ninguna sección del `.md` se omite.

@@ -72,7 +72,7 @@ tabla de pasos reconstruida desde `ReproSteps` y `Caso de prueba` desde la relac
 
 | Campo de ADO | Sección del incidente | Regla |
 |--------------|-----------------------|-------|
-| `id`, `System.Title` | `# BUG-<id>: …`, slug, `work_item: { system: ADO, id: <id>, url: <url> }` | Sin padding; slug kebab-case ≤ 5 palabras. |
+| `id`, `System.Title` | `# BUG-<id>: …`, slug, `work_item: { system: ADO, id: <id>, url: <url> }` | Mínimo tres dígitos (`7` → `007`); slug kebab-case ≤ 5 palabras. |
 | `System.Description` | **Descripción** y, si trae «esperado / observado», **Comportamiento esperado / observado** | Normalizar HTML a markdown; no inventar lo que no diga. |
 | `Microsoft.VSTS.TCM.ReproSteps` | **Pasos para reproducir** (precondiciones + pasos numerados) | Copiar **uno a uno**, sin resumir ni reordenar. Si el campo no existe y los pasos están en la descripción, extraerlos de ahí. |
 | `Microsoft.VSTS.TCM.SystemInfo` | `Ambiente` en Pasos para reproducir | Citar el ambiente por nombre; si trae una URL, conservar solo el nombre. |

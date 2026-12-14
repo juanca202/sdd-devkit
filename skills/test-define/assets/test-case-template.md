@@ -38,7 +38,7 @@ Ubicación por tipo de artefacto:
 
 Nombre de archivo: TC-XXX-{slug}.md
   XXX  → secuencial de tres dígitos dentro del artefacto padre (001, 002, ...) sin tracker externo vinculado;
-         o el identificador que asigne el sistema externo vinculado, según el formato de su archivo de referencia (p. ej. ID numérico sin padding en Azure DevOps — ver references/azure-devops.md)
+         o el identificador que asigne el sistema externo vinculado, según el formato de su archivo de referencia (p. ej. ID numérico con mínimo tres dígitos en Azure DevOps — ver references/azure-devops.md)
   slug → descripción corta en kebab-case del escenario (ej: login-password-incorrecto)
 
 El nombre del archivo y, si hay un tracker externo vinculado, el título usado al crear el work item deben respetar cualquier límite de longitud propio de ese sistema (ver su archivo de referencia).

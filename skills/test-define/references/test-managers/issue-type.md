@@ -77,7 +77,7 @@ sugerir `/work-define sync <clave>` (o `/requirement-refine sync <clave>` si el 
 
 | Campo de Jira | Campo de `test-case-template.md` | Regla |
 |---------------|----------------------------------|-------|
-| Clave | Número (`TC-<n>-[slug].md`) y `work_item: { system: Jira, id: <clave>, url: <url> }` | Sin padding y sin prefijo de proyecto. |
+| Clave | Número (`TC-<n>-[slug].md`) y `work_item: { system: Jira, id: <clave>, url: <url> }` | Mínimo tres dígitos (`7` → `007`) y sin prefijo de proyecto. |
 | `summary` | Título `# TC-<n> — …` | Si ya es GWT (Dado/Cuando/Entonces o Given/When/Then) se conserva; si no, se conserva **tal cual** y se anota en Observaciones que no sigue GWT — no se reescribe el escenario. Slug kebab-case ≤ 5 palabras. |
 | Pasos de la app (si el MCP los expone) o tabla/lista de pasos de la descripción | **Pasos de ejecución** | Una fila por paso, en orden. `Actor`: el que indique el texto; si no lo indica, `usuario` y nota en Observaciones. Si los pasos viven en la app y el MCP no los devuelve, **no reconstruirlos**: pedirlos pegados y dejar el TC en `Draft` hasta tenerlos. |
 | Datos de la descripción (o del paso, en la app) | **Datos de prueba** | Un campo por dato; `N/A` si no hay. |

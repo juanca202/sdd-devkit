@@ -45,7 +45,7 @@ la tabla, **no adivinar** (ver la base común).
 
 | Campo de ADO | Sección de `user-story-template.md` | Regla |
 |--------------|-------------------------------------|-------|
-| `id` | Número de la US (`US-<id>-[slug]`) y `work_item: { system: ADO, id: <id>, url: <url> }` en el frontmatter | Sin padding de ceros. URL la del MCP o construida desde `host`/`project`. |
+| `id` | Número de la US (`US-<id>-[slug]`) y `work_item: { system: ADO, id: <id>, url: <url> }` en el frontmatter | Mínimo tres dígitos (`7` → `007`). URL la del MCP o construida desde `host`/`project`. |
 | `System.Title` | Título (`# US-<id>: …`) y slug de la carpeta | Slug kebab-case ≤ 5 palabras; el título completo queda en el encabezado. |
 | `System.Description` | **Descripción** (COMO / QUIERO / PARA) y **Contexto** | Normalizar el HTML a markdown. Si el texto ya trae la forma COMO/QUIERO/PARA (o *As a / I want / So that*), mapearla campo a campo; si no, redactar las tres líneas **a partir del texto, sin añadir nada que no diga**, y llevar el texto original íntegro a **Contexto**. |
 | `Microsoft.VSTS.Common.AcceptanceCriteria` | **Criterios de aceptación** | Un criterio por ítem. Ver «Identificadores de los criterios» abajo. Si el campo no existe en el proceso y los criterios vienen dentro de la descripción (encabezado «Criterios de aceptación» / «Acceptance Criteria»), extraerlos de ahí. |
@@ -154,7 +154,7 @@ Con la integración activa y el MCP disponible, **antes de escribir la carpeta l
    del proyecto.
 2. **Enlazar al padre** si la historia deriva de un requerimiento que tiene `work_item` (una épica): es
    *best-effort* — si el enlace falla, se informa y la historia se crea igual.
-3. **Usar su identificador como número de la US** — el `id` numérico, sin padding (regla «El ID de ADO manda sobre el secuencial local» de la base común) —, comprobando antes
+3. **Usar su identificador como número de la US** — el `id` numérico, con mínimo tres dígitos (`7` → `US-007`; regla «El ID de ADO manda sobre el secuencial local» de la base común) —, comprobando antes
    que no exista ya `US-<id>-*` en `<changesPath>/user-stories/` ni en `<archivedPath>/user-stories/`.
 4. **Registrar `work_item`** (`system`, `id`, `url`) en el frontmatter de la US y escribir la carpeta.
 

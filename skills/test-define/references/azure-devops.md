@@ -76,7 +76,7 @@ sugerir `/work-define sync #<id>`.
 
 | Campo de ADO | Campo de `test-case-template.md` | Regla |
 |--------------|----------------------------------|-------|
-| `id` | Número (`TC-<id>-[slug].md`) y `work_item: { system: ADO, id: <id>, url: <url> }` | Sin padding. |
+| `id` | Número (`TC-<id>-[slug].md`) y `work_item: { system: ADO, id: <id>, url: <url> }` | Mínimo tres dígitos (`7` → `007`). |
 | `System.Title` | Título `# TC-<id> — …` | Si ya es GWT (Dado/Cuando/Entonces o Given/When/Then) se conserva; si no, se conserva **tal cual** y se anota en Observaciones que no sigue GWT — no se reescribe el escenario. Slug kebab-case ≤ 5 palabras. |
 | `Microsoft.VSTS.TCM.Steps` (XML: `<step>` con `action` y `expectedresult`) | **Pasos de ejecución** | Una fila por `<step>`, en orden, HTML normalizado. `Actor`: el que indique el texto; si no lo indica, `usuario` y nota en Observaciones. Un `shared step` se expande en sus pasos citando el id del shared step. |
 | `Microsoft.VSTS.TCM.Parameters` + `Microsoft.VSTS.TCM.LocalDataSource` | **Datos de prueba** | Un campo por parámetro; una fila por juego de valores (o `N/A`). Los `@param` de los pasos se dejan como referencia al campo. |

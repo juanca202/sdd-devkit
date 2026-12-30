@@ -42,7 +42,7 @@ específico (una salida propia, una excepción de ruta).
 >
 > | Clave | Default (literal en el catálogo) | Qué cuelga de ella |
 > |-------|----------------------------------|--------------------|
-> | `specification.changesPath` | `docs/specs/changes/` | Lo que **cambia** el sistema: `user-stories/US-XXX-…/` (con `TK-XXX`, `test-cases/`, `research/`, `progress.md`), `work-items/WI-XXX-…/`, `incidents/BUG-XXX-…/`, `requirements/RQ-XXX-…/`, `requirements/PRD-XXX-…/` y `requirements/SRS-XXX-…/` (los tres con `test-cases/`, un solo secuencial), `research/RS-XXX-…/` (investigaciones sueltas). |
+> | `specification.changesPath` | `docs/specs/changes/` | Lo que **cambia** el sistema: `user-stories/US-XXX-…/` (con `TK-XXX`, `test-cases/`, `research/`, `progress.md`), `work-items/WI-XXX-…/`, `incidents/BUG-XXX-…/`, `requirements/RQ-XXX-…/`, `requirements/PRD-XXX-…/` y `requirements/SRS-XXX-…/` (los tres con `test-cases/`, un solo secuencial), `test-plans/TP-XXX-…/` (planes de prueba con suites; un secuencial global), `research/RS-XXX-…/` (investigaciones sueltas). |
 > | `specification.currentPath` | `docs/specs/current/` | El sistema **tal como está**: `FT-XXX-[slug]/` directamente bajo la raíz, sin subcarpeta. |
 > | `specification.archivedPath` | `docs/specs/archived/` | Trabajo **cerrado** movido por `work-integrate`/`pr-create`, espejando las subcarpetas de `changesPath` (`user-stories/`, `work-items/`, `incidents/`, `research/`). |
 >
@@ -52,7 +52,7 @@ específico (una salida propia, una excepción de ruta).
 > `specs/user-stories/US-042-…`). Si no hay `settings.json`, o la clave falta, aplica el default. Las tres
 > son independientes: pueden apuntar a raíces distintas (incluso fuera de `docs/specs/`), pero
 > `archivedPath` siempre espeja la estructura de `changesPath`. Lo que **no** es configurable son los
-> nombres de las subcarpetas (`user-stories/`, `work-items/`, `incidents/`, `requirements/`, `research/`, `test-cases/`)
+> nombres de las subcarpetas (`user-stories/`, `work-items/`, `incidents/`, `requirements/`, `research/`, `test-cases/`, `test-plans/`)
 > ni el patrón `PREFIJO-XXX-[slug]/` de las carpetas de artefacto.
 >
 > Versiones anteriores del plugin usaban `basePath` (`docs/specs/`) y `archivePath` (`docs/archive/`),
@@ -79,6 +79,7 @@ específico (una salida propia, una excepción de ruta).
 | Incidente (registro de un hallazgo: qué está mal, con evidencia; **no implementable**, insumo de un `WI` de tipo `bug-fix`) | `docs/specs/changes/incidents/BUG-XXX-[kebab-case]/README.md` (evidencias en `assets/`) | `work-plan` (tipo de plan *Incidente*; lo piden `work-implement` o `work-research` vía handoff, o el usuario; en `implementation.scope: tests` es el **único** documento que `work-plan` produce) |
 | Feature ya implementada | `docs/specs/current/FT-XXX-[slug]/README.md` | `work-research` (flujo *Analizar legado*) |
 | Casos de prueba | `test-cases/TC-XXX-[slug].md` **dentro de la carpeta del artefacto padre**, con índice `test-cases/README.md` | `test-define` |
+| Plan de pruebas | `docs/specs/changes/test-plans/TP-XXX-[slug].md` (suites y filas de casos; el TC no repite `plan`/`suites`) | `test-define` |
 | Documentación técnica de capability | `docs/architecture/[capability]/` — `README.md` (índice), `models/MD-XXX-[slug].md`, `apis/API-XXX-[slug].md` (un archivo por **grupo** de endpoints: entidad o funcionalidad), `flows/FL-XXX-[slug].md`, `diagrams/DG-XXX-[slug].md`, apoyo en `assets/` | `design-define` |
 | Wireframes de pantalla | `wireframes/WF-XXX-[slug].md` + `WF-XXX-[slug].svg` (SVG hermano, enlazado) **dentro de la carpeta del artefacto que los origina** (`SRS-XXX-…/`, `US-XXX-…/` o `WI-XXX-…/`), indexados en la tabla de wireframes del `README.md` de ese artefacto. **Los escribe únicamente `design-define`** (flujo «Wireframes», plantilla en su `assets/`), invocado vía subagente por `requirement-refine` o `work-define`, que solo indexan las rutas y estados devueltos. Son un **recurso del artefacto de implementación, no documentación de arquitectura**: nunca van bajo `docs/architecture/`. `WF-XXX` es secuencial **dentro de esa carpeta**; un artefacto derivado (una US de un SRS) los **enlaza** en la carpeta de origen, no los copia; se archivan con su artefacto | `design-define` (flujo «Wireframes», plantilla en `skills/design-define/assets/wireframe-template.md`), invocado vía subagente por `requirement-refine` (en un SRS) o `work-define` (en una US que toca UI y no hereda wireframes); en un WI, los que aporte el usuario |
 | Glosario | `docs/glossary.md` (opcional) | `design-define` |
@@ -166,9 +167,10 @@ runner de fitness functions, versionados junto a su código.
 | `BUG-XXX` | Incidente | Global, sobre `docs/specs/changes/incidents/` **+ el archivo** |
 | `FT-XXX` | Feature ya implementada | Global, sobre `docs/specs/current/` |
 | `TC-XXX` | Caso de prueba | Por artefacto padre, sobre su `test-cases/` |
+| `TP-XXX` | Plan de pruebas | Global, sobre `docs/specs/changes/test-plans/` |
 | `RS-XXX` | Informe de investigación | Por carpeta base de destino, **+ el archivo** cuando la base es `docs/specs/changes/research/` |
 
-Los alcances «global» de esta tabla se calculan sobre la raíz **resuelta** (`changesPath` para SRS/US/WI/BUG/RS, `currentPath` para FT, `archivedPath` para el archivo), no sobre el literal.
+Los alcances «global» de esta tabla se calculan sobre la raíz **resuelta** (`changesPath` para SRS/US/WI/BUG/RS/TP, `currentPath` para FT, `archivedPath` para el archivo), no sobre el literal.
 | `CR-XXX` | Criterio de cumplimiento de un estándar | Por estándar (y por tanto por raíz de arquitectura); se referencia como `<estándar>/CR-XXX` |
 
 Reglas comunes:

@@ -1,10 +1,10 @@
 # Actualizar casos de prueba existentes
 
-Referencia de `test-define`. Leer cuando hay que **corregir o ampliar un `TC-XXX` que ya existe**: lo devuelve `work-implement` o `work-research`, cambió el criterio que cubre, o el usuario lo pide.
+Referencia de `test-define`. Leer cuando hay que **corregir o ampliar un `TC-XXX` que ya existe**: lo devuelve `work-implement`, cambió el criterio que cubre, o el usuario lo pide.
 
 ## Flujo: actualizar TCs existentes
 
-El flujo de los Pasos 1–5 **crea** casos de prueba. Pero tres skills devuelven aquí el control para **corregir o ampliar un TC que ya existe** —`work-implement` cuando al automatizar descubre que el TC está mal (`references/test-cases.md`), y `work-research` cuando el análisis de un caso de prueba concluye que la especificación es la que falla—, y ese camino necesita su propio procedimiento: regenerar desde cero perdería el identificador, que es el vínculo de trazabilidad que sostienen el índice, la línea `Casos de prueba:` del artefacto y todos los `criteria-coverage.md`.
+El flujo de los Pasos 1–5 **crea** casos de prueba. Pero `work-implement` devuelve aquí el control para **corregir o ampliar un TC que ya existe** cuando al automatizar descubre que el TC está mal (`references/test-cases.md`), y ese camino necesita su propio procedimiento: regenerar desde cero perdería el identificador, que es el vínculo de trazabilidad que sostienen el índice, la línea `Casos de prueba:` del artefacto y todos los `criteria-coverage.md`.
 
 1. **Localizar el TC** por su identificador dentro de `test-cases/` del artefacto padre. Si el **padre** no está en su ruta activa, buscarlo bajo `<archivedPath>/` como en [Selección del artefacto](../SKILL.md#selección-del-artefacto): si está archivado, **parar y avisar** — editar un TC de un trabajo ya cerrado es escribir dentro del archivo, y eso exige desarchivarlo primero. Es el caso más frecuente al llegar aquí desde una escalada de `work-implement` en modo corrección. Si el TC no aparece, parar y preguntar: no crear uno nuevo con ese ID.
 2. **Entender el cambio pedido.** Quien delega debe traer el motivo (paso ambiguo, dato de prueba irreal, resultado esperado que contradice el comportamiento correcto, criterio que quedó sin cubrir). Si no viene, pedirlo; no deducirlo del código, que es circular.

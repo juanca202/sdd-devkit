@@ -17,7 +17,8 @@ especificado.
 | **Escenarios de error críticos** | Los que el **artefacto detalle**, más los que se deriven de la técnica aplicada en el Paso 3. No inventar prioridades de negocio que nadie escribió. |
 | **Zonas frágiles o defectos históricos** | Las que el **artefacto mencione** (p. ej. un posible bug preservado en un `FT-XXX`). Si no menciona ninguna, el riesgo se infiere solo de las señales de [`references/techniques.md`](techniques.md). |
 | **Charters exploratorios** | **No se generan**, salvo que el usuario los haya pedido explícitamente al invocar el skill. |
-| **Plan y suites de prueba** | Los que el usuario haya nombrado al invocar; si no, lo que se infiera por nombre y, en último término, el valor inicial ([`plans-and-suites.md`](plans-and-suites.md)), anotado como supuesto. |
+| **Plan de pruebas** | El nombrado al invocar; si no, el inferido del requerimiento; si no se puede inferir, el nombre del proyecto, anotado como supuesto ([`plans-and-suites.md`](plans-and-suites.md#1-el-plan-inferido-del-requerimiento-o-pedido)). |
+| **Suites del plan** | Las nombradas al invocar; si no, las que ya tenga el plan; si no tiene ninguna, una con el título del artefacto padre, anotado como supuesto. La asignación de cada caso se infiere igual que con `ask` ([`plans-and-suites.md`](plans-and-suites.md#3-las-suites-de-cada-caso-inferidas-al-crear-el-tc)). |
 
 Si al aplicar un valor por defecto se detecta una **ambigüedad que haría el TC incorrecto** —no meramente
 incompleto—, sí se pregunta: `createDetailsMode: never` suprime la entrevista estándar, no la obligación de no

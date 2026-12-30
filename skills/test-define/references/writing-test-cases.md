@@ -14,7 +14,7 @@ Referencia de `test-define`. Leer en el Paso 3, **antes de redactar el primer `T
 
 ## Estructura de cada TC
 
-Usar `assets/test-case-template.md` para todos los campos. La cabecera del TC es su **frontmatter** (`${PLUGIN_ROOT}/references/frontmatter.md`): claves `id`, `type: test-case`, `status`, `test_type`, `created`, `perspective`, `technique`, `priority`, `criterion`, `related_criteria`, `plan`, `suites`, `parent`, `created_by`, `work_item` — claves y valores en inglés, sin líneas `**Campo:**` bajo el título. Reglas de llenado: `plan` (un nombre) y `suites` (lista; un caso puede estar en varias) se resuelven con [`references/plans-and-suites.md`](plans-and-suites.md), nunca desde un valor guardado en la configuración.
+Usar `assets/test-case-template.md` para todos los campos. La cabecera del TC es su **frontmatter** (`${PLUGIN_ROOT}/references/frontmatter.md`): claves `id`, `type: test-case`, `status`, `test_type`, `created`, `perspective`, `technique`, `priority`, `criterion`, `related_criteria`, `parent`, `created_by`, `work_item` — claves y valores en inglés, sin líneas `**Campo:**` bajo el título. El TC **no** lleva `plan` ni `suites`: la pertenencia a planes y suites vive en el plan de pruebas `TP-XXX` ([`references/plans-and-suites.md`](plans-and-suites.md)), que se crea o actualiza en cada corrida de creación.
 
 - **`parent` (artefacto padre):** el identificador del artefacto del que salen los criterios (`US-XXX`, `WI-XXX`, `FT-XXX`, `RQ-XXX`, `PRD-XXX`, `SRS-XXX`) o, si es externo al plugin, su identificador o su ruta. Es lo que permite reencontrar el origen de un TC leído en aislamiento; no dejarlo vacío.
 - **`status`:** `Ready` al crearlo, salvo indicación contraria del usuario. Ver [Flujo: actualizar TCs existentes](update.md#flujo-actualizar-tcs-existentes) para cuándo pasa a `Draft` u `Obsolete`.
@@ -52,14 +52,15 @@ Usar `assets/test-case-template.md` para todos los campos. La cabecera del TC es
 Crear o actualizar el índice `test-cases/README.md` con una tabla que liste **todos** los TCs de la carpeta (los recién creados más los que ya existieran), ordenados por número de TC. La tabla lleva estas columnas:
 
 ```markdown
-| TC | Perspectiva | Técnica | Tipo de prueba | Estado | Prioridad | Criterio de aceptación | Plan | Suites |
-|----|-------------|---------|----------------|--------|-----------|------------------------|------|--------|
-| [TC-001](./TC-001-{slug}.md) | Happy Path | Decision Table | Unit, E2E | Ready | Alta | AC-001 | Release 2.4 | Smoke · Regresión |
+| TC | Perspectiva | Técnica | Tipo de prueba | Estado | Prioridad | Criterio de aceptación |
+|----|-------------|---------|----------------|--------|-----------|------------------------|
+| [TC-001](./TC-001-{slug}.md) | Happy Path | Decision Table | Unit, E2E | Ready | Alta | AC-001 |
 ```
 
 Reglas del índice:
 - **TC:** ID enlazado por ruta relativa a su archivo `TC-XXX-{slug}.md`.
-- **Perspectiva**, **Técnica**, **Tipo de prueba**, **Estado** y **Prioridad:** copiar el valor tal como quedó en el encabezado del TC (Tipo de prueba se copia tal cual, con todos los tipos separados por coma si son varios; Técnica queda en `—` si el TC no declara `technique`). **Plan** y **Suites** se copian igual del frontmatter (las suites separadas por ` · `); `—` si el caso no tiene.
+- **Perspectiva**, **Técnica**, **Tipo de prueba**, **Estado** y **Prioridad:** copiar el valor tal como quedó en el encabezado del TC (Tipo de prueba se copia tal cual, con todos los tipos separados por coma si son varios; Técnica queda en `—` si el TC no declara `technique`).
+- **Sin columnas de plan ni de suites.** Si los casos de la carpeta están en uno o más planes `TP-XXX`, añadir bajo la tabla una línea `Planes de prueba:` con el enlace a cada uno; la asignación caso por caso se consulta en el propio `TP-XXX`.
 - **La columna `status` no es opcional:** `work-implement` construye su matriz de alcance desde este índice y filtra por ella (`Ready` se automatiza, `Draft` vuelve a `test-define`, `Obsolete` se descarta), y `coverage-verify` la usa para decidir si un TC cuenta como cobertura plena. Sin esa columna, el consumidor tendría que abrir los TCs uno a uno.
 - **Criterio de aceptación:** mostrar **solo el identificador** tal como aparece en el artefacto (`AC-001`, `1.1`, …), sin el título. (En el encabezado del TC sí va identificador **+ título corto**; el índice se queda en el identificador para que la columna sea legible y comparable.)
 - **`related_criteria` no va en la tabla:** la columna «Criterio de aceptación» lleva únicamente el `criterion` del TC. Listar ahí los criterios que el caso solo recorre los haría pasar por cubiertos.

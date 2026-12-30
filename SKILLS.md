@@ -81,7 +81,7 @@ Skills que preparan y mantienen la base del proyecto — arquitectura y control 
 
 **Cuándo:** después de actualizar el plugin, para normalizar el contenido que una versión anterior dejó con otra estructura (rutas, plantillas, cabeceras, formatos). También cuando otro skill detecta contenido de una versión anterior y lo deriva aquí — ningún otro skill migra.
 
-**Produce:** el contenido del proyecto en la estructura vigente, con confirmación previa, ids y redacción conservados, referencias internas actualizadas y un mapeo viejo → nuevo de las rutas movidas.
+**Produce:** el contenido del proyecto en la estructura vigente, con confirmación previa, ids y redacción conservados, referencias internas actualizadas y un mapeo viejo → nuevo de las rutas movidas (incluye pasar `plan`/`suites` del frontmatter de un TC a `test-plans/TP-XXX`).
 
 **Ejemplos de invocación:**
 
@@ -349,9 +349,9 @@ Cada tipo tiene su plantilla; PRD y SRS comparten numeración de secciones. Si h
 
 **Cuándo:** documentar casos de prueba a partir de los criterios de aceptación de una historia, tarea o funcionalidad. No implementa ni ejecuta las pruebas — solo las documenta.
 
-**Produce:** casos de prueba junto al artefacto de origen (historia, tarea de mantenimiento, funcionalidad, o un `RQ-XXX`/`SRS-XXX` de `requirement-refine` — en un PRD/SRS, sobre los `AC-XXX` de su sección 12, como pruebas de aceptación del requerimiento). Si recibe un requerimiento en texto crudo (o un documento adjunto que no vive en el proyecto) **no lo formaliza**: hace handoff a `/requirement-refine`, que elige con el usuario RQ/PRD/SRS, y vuelve con el ID. Un documento que ya existe en el proyecto se procesa en su sitio. No archiva nada (`requirement-refine archive`).
+**Produce:** casos de prueba junto al artefacto de origen (historia, tarea de mantenimiento, funcionalidad, o un `RQ-XXX`/`SRS-XXX` de `requirement-refine` — en un PRD/SRS, sobre los `AC-XXX` de su sección 12, como pruebas de aceptación del requerimiento) y el plan de pruebas `<changesPath>/test-plans/TP-XXX-{slug}.md` con las suites de cada caso (el TC **no** lleva `plan`/`suites` en su frontmatter). Si recibe un requerimiento en texto crudo (o un documento adjunto que no vive en el proyecto) **no lo formaliza**: ofrece crear la historia con `/work-define` o pedir al usuario que incorpore el documento con criterios identificados y vuelva con el ID. Un documento que ya existe en el proyecto se procesa en su sitio. No archiva nada.
 
-Cada criterio se analiza según su **riesgo** (que fija cuántos casos merece) y su **forma** (que elige la técnica ISTQB con la que se derivan: partición de equivalencia, valores límite, tabla de decisión, transición de estados, CRUD, escenarios, combinatoria), y cada caso se marca como manual o automatizable. Un caso de escenario puede anotar en `related_criteria` los criterios que recorre de paso, sin que cuente como cobertura de ellos. Los resultados esperados que la especificación no define se reportan como huecos en vez de inventarse. Opcionalmente genera charters de prueba exploratoria.
+Cada criterio se analiza según su **riesgo** (que fija cuántos casos merece) y su **forma** (que elige la técnica ISTQB con la que se derivan: partición de equivalencia, valores límite, tabla de decisión, transición de estados, CRUD, escenarios, combinatoria), y cada caso se marca como manual o automatizable. Un caso de escenario puede anotar en `related_criteria` los criterios que recorre de paso, sin que cuente como cobertura de ellos. Los resultados esperados que la especificación no define se reportan como huecos en vez de inventarse. Opcionalmente genera charters de prueba exploratoria. El plan se infiere del requerimiento; las suites se preguntan; a qué suite va cada caso se infiere.
 
 **Ejemplos de invocación:**
 
@@ -363,9 +363,9 @@ Cada criterio se analiza según su **riesgo** (que fija cuántos casos merece) y
 /test-define RQ-001
 /test-define PRD-004
 /test-define SRS-004
-/test-define el cliente pide que el login bloquee la cuenta tras 5 intentos fallidos   ← handoff a requirement-refine
+/test-define el cliente pide que el login bloquee la cuenta tras 5 intentos fallidos   ← no formaliza; pide formalizar y volver
 /test-define US-005 solo criterios AC-001 y AC-003
-/test-define US-005 plan "Release 2.4" suites "Smoke, Regresión"   ← plan y suites de prueba (un caso puede ir a varias)
+/test-define US-005 plan "Release 2.4" suites "Smoke, Regresión"   ← fija plan/suites; escribe TP-XXX (no en el frontmatter del TC)
 /test-define sync #4821
 /test-define sync #4830 #4831
 /test-define sync US-4821

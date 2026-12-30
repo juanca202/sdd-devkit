@@ -235,7 +235,7 @@ en cada repositorio un `CLAUDE.md` con una sola línea (`@AGENTS.md`) como punte
 
 ## 8. Referencias internas a rutas movidas
 
-**Detección:** tras aplicar las familias 3, 4, 6, 7, 9, 10 u 11, quedan en el repositorio citas a las rutas antiguas
+**Detección:** tras aplicar las familias 3, 4, 6, 7, 9, 10, 11 o 15, quedan en el repositorio citas a las rutas antiguas
 (secciones Referencias de US/TK/WI, índices, prosa de documentos del proyecto).
 
 **Normalización:** reescribirlas según el mapeo viejo → nuevo de esta corrida. Es el **último paso** de
@@ -246,7 +246,7 @@ toda migración que mueva rutas, no una familia opcional. Lo que cite esas rutas
 
 **Layout vigente** (`${PLUGIN_ROOT}/references/artifacts.md` § Resolución de las rutas de especificación):
 tres raíces en `.sdd-devkit/settings.json` → `specification.changesPath` (default `docs/specs/changes/`:
-`user-stories/`, `work-items/`, `incidents/`, `requirements/`, `research/`), `specification.currentPath` (default
+`user-stories/`, `work-items/`, `incidents/`, `requirements/`, `research/`, `test-plans/`), `specification.currentPath` (default
 `docs/specs/current/`: los `FT-XXX-…/` directamente) y `specification.archivedPath` (default
 `docs/specs/archived/`, espejo de `changesPath`).
 
@@ -364,7 +364,7 @@ resto del catálogo, que lee `AGENTS.md`.
 
 **Regla vigente** (`${PLUGIN_ROOT}/references/linking.md`): en artefactos, documentos e informes, toda
 mención a un archivo o carpeta existente del proyecto —un identificador con archivo propio (`US-XXX`,
-`TK-XXX`, `WI-XXX`, `FT-XXX`, `RS-XXX`, `RQ-XXX`, `TC-XXX`, `SRS-XXX`, `ADR-XXX`, `MD-XXX`, `API-XXX`,
+`TK-XXX`, `WI-XXX`, `FT-XXX`, `RS-XXX`, `RQ-XXX`, `TC-XXX`, `TP-XXX`, `SRS-XXX`, `ADR-XXX`, `MD-XXX`, `API-XXX`,
 `FL-XXX`, `DG-XXX`, `WF-XXX`), una ruta, «el README de X»— es un enlace Markdown que lo abre. Versiones
 anteriores del catálogo escribían el identificador o la ruta en código (`` `WF-001` ``,
 `` `docs/architecture/core/` ``) sin enlace.
@@ -386,7 +386,7 @@ basta enlazar la primera aparición; en tablas y listas, cada celda. **No se cam
 se añade el enlace. Una mención cuyo archivo no existe no es un hallazgo de esta familia: se reporta
 como enlace roto o referencia huérfana en el cierre, sin inventar destino.
 
-Esta familia corre **después** de todas las que mueven rutas (3, 4, 6, 7, 9, 10) y de la 8, para enlazar
+Esta familia corre **después** de todas las que mueven rutas (3, 4, 6, 7, 9, 10, 15) y de la 8, para enlazar
 contra el layout ya vigente. Como puede tocar muchos archivos, el plan la presenta con el **conteo por
 carpeta** y una muestra del antes/después; el usuario puede aprobarla por carpeta.
 
@@ -440,3 +440,56 @@ filas de los informes que lo citaban (en un incidente, por el tipo con el que re
 
 Si el usuario declina, registrar en el cierre que esos TC quedan con un tipo que `work-implement` y
 `coverage-verify` ya no reconocen.
+
+## 15. Plan y suites en el frontmatter del TC (anterior a `TP-XXX`)
+
+**Estructura vigente** (`${PLUGIN_ROOT}/skills/test-define/references/plans-and-suites.md` y
+`${PLUGIN_ROOT}/skills/test-define/assets/test-plan-template.md`): la pertenencia de un caso a un plan y a
+sus suites vive **solo** en `<changesPath>/test-plans/TP-XXX-[slug].md`. El `TC-XXX` **no** lleva `plan`
+ni `suites` en su frontmatter; el índice `test-cases/README.md` **no** tiene columnas Plan/Suites — bajo
+la tabla lleva la línea `Planes de prueba:` con el enlace al `TP-XXX`.
+
+Versiones anteriores guardaban `plan: "…"` y `suites: […]` en el frontmatter de cada TC y copiaban esos
+valores a columnas del índice.
+
+**Detección** (bajo `<changesPath>`, `<currentPath>` y `<archivedPath>`):
+
+- Un `TC-XXX-*.md` cuyo frontmatter declara la clave `plan` y/o `suites`.
+- Un índice `test-cases/README.md` cuya tabla tiene columnas **Plan** y/o **Suites**.
+
+Un TC o un índice sin esas claves/columnas no es hallazgo de esta familia, aunque el proyecto aún no tenga
+`test-plans/` (los planes se crean al generar TCs nuevos con `test-define`).
+
+**Normalización:**
+
+1. **Agrupar** los TC detectados por el valor de `plan` (tal cual, sin renombrar). Si un TC trae `suites`
+   y no `plan`, agruparlo bajo el nombre del proyecto (`projectManagement.project` resuelto, o el nombre
+   de la carpeta raíz del repo) y anotarlo en el plan de la corrida; si hay varios candidatos de nombre,
+   **preguntar** en vez de inventar.
+2. **Por cada nombre de plan distinto**, buscar en `<changesPath>/test-plans/` un `TP-*.md` cuyo `name`
+   coincida: si existe, se **actualiza**; si no, se crea el siguiente `TP-XXX` (secuencial global de tres
+   dígitos sobre esa carpeta; crear `test-plans/` si no existe) con la plantilla vigente. `status: Ready`;
+   `created` / `updated` = fecha de la corrida; `created_by` = `git config user.name` (vacío si no hay);
+   `work_item` se omite salvo que el usuario aporte el id del Test Plan del gestor — **no** se inventa.
+3. **Suites del `TP-XXX`:** la unión de los nombres en `suites` de los TC del grupo (y los que el plan
+   ya listaba). Descripción: `—` (no inventar reglas); la columna «Casos» se recalcula al final. No se
+   anidan suites.
+4. **Filas de «Casos de prueba»:** una por TC del grupo, con enlace relativo desde `test-plans/` al
+   archivo del TC (aunque esté bajo `<archivedPath>/`), título del TC, enlace al artefacto padre, criterio,
+   prioridad y suites separadas por ` · `. Ordenar por padre y luego por TC. No duplicar un TC que ya
+   figure en el plan: actualizar su fila.
+5. **Alcance** del `TP-XXX` nuevo: dejar el marcador de la plantilla si el original no aporta texto; no
+   redactar alcance aquí.
+6. **Quitar** del frontmatter de cada TC migrado las claves `plan` y `suites` enteras. No tocar el resto
+   del TC (id, pasos, criterio, redacción).
+7. **Índices `test-cases/README.md`:** quitar las columnas Plan y Suites; bajo la tabla, asegurar la línea
+   `Planes de prueba:` con el enlace relativo a cada `TP-XXX` que contenga casos de esa carpeta
+   (reemplazar si ya existía una lista incompleta). Regenerar solo esas partes — no reescribir títulos ni
+   otras columnas.
+8. **Familia 8** después: reescribir citas internas si algún enlace quedó roto por la creación de
+   `test-plans/` (poco frecuente; el mapeo viejo → nuevo de esta familia es «claves `plan`/`suites` del
+   TC → fila en `TP-XXX`»).
+
+Si el usuario declina, registrar en el cierre que esos TC siguen con `plan`/`suites` en el frontmatter —
+`test-define` y el resto del catálogo ya no los leen como fuente de pertenencia y pueden sugerir de nuevo
+`/plugin-migrate`.

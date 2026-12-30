@@ -116,7 +116,7 @@ resultado esperado** para poder escribir el TC:
 - Con `createDetailsMode: ask`, preguntarlo (una sola tanda con el resto de dudas).
 - Con `createDetailsMode: never`, o si el usuario no lo sabe, **no generar ese TC**: registrar el hueco en la
   sección «Huecos de especificación» del índice y en el resumen del Paso 4, con el criterio y la pregunta
-  concreta. Resolverlo es de quien redacta los criterios (`work-define`, `work-plan`, `requirement-refine`).
+  concreta. Resolverlo es de quien redacta los criterios (`work-define` para una US; el autor del artefacto en los demás casos).
 
 Un hueco reportado vale tanto como un TC: es un defecto encontrado antes de implementar.
 

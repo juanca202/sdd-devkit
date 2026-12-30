@@ -17,15 +17,17 @@ otros gestores; lo que lo ancla es **su tipo de issue** y **su vínculo con la h
 comportamiento que en Azure DevOps, usando los tipos de issue de la app si existen: el plan es un issue de
 tipo plan de pruebas (p. ej. `Test Plan`), cada suite un issue de tipo conjunto de pruebas (p. ej.
 `Test Set`) asociado al plan, y el caso se asocia a **cada** conjunto. Se listan los existentes, se
-reutilizan por nombre y se crea solo el que el usuario nombró (o los iniciales de un proyecto sin ninguno:
-plan con el nombre del proyecto, conjunto con el título del artefacto padre). **Si el proyecto no tiene esos
-tipos, o la conexión no permite asociar casos a ellos**, se degrada solo ese concepto: cada suite va como
-**etiqueta** del issue y el plan queda en el TC local, avisándolo una vez. Al sincronizar, los conjuntos y
-el plan del caso se leen a `suites` y `plan` (o las etiquetas que el usuario confirme como suites).
+reutilizan por nombre y se crea solo el que el usuario confirmó (plan inferido o pedido; suites de la
+entrevista; con `createDetailsMode: never`, la suite inicial del título del artefacto padre). La
+pertenencia local vive en el `TP-XXX` (`<changesPath>/test-plans/`), con el issue de plan en su
+`work_item`; el TC **no** lleva `plan` ni `suites`. **Si el proyecto no tiene esos tipos, o la conexión no
+permite asociar casos a ellos**, se degrada solo ese concepto: cada suite va como **etiqueta** del issue y
+el plan queda solo en el `TP-XXX` local, avisándolo una vez. Al sincronizar, los conjuntos y el plan del
+caso se escriben en la fila del `TP-XXX` (o las etiquetas que el usuario confirme como suites).
 
 ## Paso 1 — Resolver el tipo de issue de prueba (antes de crear el TC)
 
-Consultar los tipos de issue del `project` configurado, una vez por corrida (en la misma consulta, anotar si existen tipos de **plan** y de **conjunto** de pruebas, que son los que materializan `plan` y `suites`):
+Consultar los tipos de issue del `project` configurado, una vez por corrida (en la misma consulta, anotar si existen tipos de **plan** y de **conjunto** de pruebas, que son los que materializan el `TP-XXX` y sus suites):
 
 | Lo que tiene el proyecto | Qué se hace |
 |--------------------------|-------------|
@@ -87,6 +89,7 @@ sugerir `/work-define sync <clave>` (o `/requirement-refine sync <clave>` si el 
 | `labels`, resumen | `Tipo de prueba` y `Perspectiva` | Solo si lo dicen de forma explícita (etiquetas `api`, `e2e`, `content`/`contenido`, `style`/`estilo`, `manual`, `happy`, `error`, `limite`/`boundary`, o el resumen). Si no, se preguntan en la tanda única del flujo; con `createDetailsMode: never`, `Draft` con laguna. Que la app marque el caso como automatizado **no** fija el tipo. |
 | Descripción, resumen o etiquetas que citen un identificador de criterio (`AC-003`, `CA-2`, `1.1`) | `Criterio de aceptación` y `criterion` | Solo si el identificador **existe verbatim** en la sección de criterios del padre local; si no existe o no se cita, se pregunta en la tanda única (o queda `—` y `Draft`). |
 | Vínculo `tests` / `relates to` | `Artefacto padre` (`parent`) | El padre local resuelto arriba. |
+| Conjuntos de prueba que contienen el caso, y el issue de plan al que están asociados | Fila del caso en el plan local `TP-XXX` (no en el TC) | El `TP-XXX` cuyo `work_item.id` (o `name`) es el del plan; se crea si no existe. La fila lleva **todas** las suites donde está el caso. Si el caso está en más de un plan, preguntar cuál es el suyo y anotar los demás en Observaciones del TC. Sin tipos de plan/conjunto, las etiquetas confirmadas como suites van en la fila del `TP-XXX`. |
 | Comentarios y adjuntos | **Observaciones** | Citar como fuente; no copiar como especificación. |
 
 ### Actualizar — qué compara
@@ -108,7 +111,7 @@ intactos; `Obsolete` en vez de borrar). Si cambia el resultado esperado de un TC
 - Crear los TC como `Task`, `Story` o `Sub-task` porque el proyecto no tiene un tipo de issue de prueba.
 - Elegir el tipo de issue de prueba por parecido de nombre cuando hay varios candidatos, sin preguntar.
 - Crear el issue de prueba sin enlazarlo al issue de su historia cuando esta tiene `work_item`.
-- Crear o modificar ejecuciones de prueba o sus resultados; crear un plan o un conjunto que el usuario no nombró cuando ya existen otros; o dejar las suites como etiquetas cuando la app tiene conjuntos de prueba y la conexión permite asociarlos.
+- Crear o modificar ejecuciones de prueba o sus resultados; crear un plan o un conjunto que el usuario no confirmó cuando ya existen otros; escribir `plan`/`suites` en el frontmatter del TC; o dejar las suites como etiquetas cuando la app tiene conjuntos de prueba y la conexión permite asociarlos.
 - Omitir los Pasos de ejecución **tanto** del campo de la app **como** de la Descripción — deben quedar
   registrados en algún lugar del issue.
 
